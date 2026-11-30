@@ -345,6 +345,9 @@ FAMILIES = {
     # The reception rose of each ground station (METHOD.md 10.7, 26 October 2026): its own family, one row per
     # station and source, no address; pruned to ROSE_KEEP_DAYS by the nightly.
     "station_rose": ("daily_station_rose",),
+    # Flight hours per kind, attribution, country and admin-1 region (the flying rule of the published hours):
+    # its own family, no address in it.
+    "hours_region": ("daily_region_hours",),
     "patterns": ("daily_thermal_sites", "daily_flight_classes", "daily_routes", "daily_hours_solar", "daily_circling", "daily_circling_pilot", "daily_gaggles",
                  "daily_mixed_thermals", "daily_thermals", "daily_agl_hours", "daily_circling_time",
                  "daily_flights", "daily_wave", "daily_launches", "daily_tug_tows", "daily_tug_time",
@@ -352,7 +355,7 @@ FAMILIES = {
 }
 TABLES = (FAMILIES["conspicuity"] + FAMILIES["patterns"] + FAMILIES["stations"] + FAMILIES["regions"]
           + FAMILIES["makers"] + FAMILIES["device_pattern"] + FAMILIES["station_rose"]
-          + FAMILIES["station_unique"])
+          + FAMILIES["station_unique"] + FAMILIES["hours_region"])
 PATTERN_KEEP_DAYS = 30                  # the days daily_device_pattern keeps, the run's day included
 ROSE_KEEP_DAYS = 30                     # the days before the run's day that daily_station_rose keeps
 # Item 0i's agreement test of branch (b) keeps a second's fixes until packets for it can no longer arrive: a packet is
@@ -1463,6 +1466,25 @@ def maker_guard(f):
     return guarded
 
 
+# Flight hours by region (daily_region_hours): the kinds of the published hours, by category.
+HOURS_KIND = {6: "free_flight", 7: "free_flight", 1: "glider", 2: "powered", 8: "powered", 9: "powered",
+              3: "helicopter"}
+
+
+def hours_guard(f):
+    """An error in the regional hours costs them their day and nothing else."""
+    def guarded(self, *args):
+        if not self.h:
+            return
+        try:
+            f(self, *args)
+        except Exception as e:
+            logger.exception("The regional hours failed during the pass")
+            self.failed["hours_region"] = f"pass: {type(e).__name__}: {e}"[:200]
+            self.h = False
+    return guarded
+
+
 def region_guard(f):
     """An error in the regions costs the regions their day and nothing else (METHOD.md 10.6)."""
     def guarded(self, *args):
@@ -1688,6 +1710,10 @@ class Nightly:
         self.r = True             # METHOD.md 10.6, devices by region; switched off if its work fails during the pass
         self.anon_peak = 0        # MB, the largest anonymous memory sampled (anon_mb)
         self.regions = {}         # (device, tocall, country, region) -> category, for an airborne fix there
+        self.h = True             # daily_region_hours; switched off if its work fails during the pass
+        self.hr_pos = collections.defaultdict(float)     # (kind, country, region) -> s, by position
+        self.hr_launch = collections.defaultdict(float)  # (kind, country, region) -> s, by the launch region
+        self.hr_open = {}         # address -> [end of its last flying segment, (country, region) of its session's first fix]
         self.mk_on = True         # METHOD.md 10.8, maker and firmware; switched off if its work fails during the pass
         self.mk = {}              # (device, tocall) -> [firmware, hardware code, lowest category] of that day, None if none
         self.fanet_makers = {}    # address (6 hex digits) -> maker named by its FANET byte, for a FANET device seen
@@ -2872,6 +2898,8 @@ class Nightly:
             self.zero_gain[category] += seconds
         if category in COVERAGE_FAMILY:
             self.coverage_air(address, category, prev, seconds)
+        if category in HOURS_KIND and self.d0 <= prev[0] < self.d1:
+            self.hours_region(address, category, prev, seconds)
         local = prev[0] + seconds / 2 + prev[2] * SOLAR_SECONDS_PER_DEGREE
         if self.p:
             self.pattern(self.pattern_segment, address, category, prev, t, lat, lon, kt, seconds, local, alt_m)
@@ -2882,6 +2910,21 @@ class Nightly:
             self.drone_air[(math.floor(prev[1]), math.floor(prev[2]), band(agl, DRONE_HEIGHT_EDGES),
                             band(kmh, DRONE_SPEED_EDGES), address)] += seconds
             self.drone_air_q[(math.floor(prev[1] * 4), math.floor(prev[2] * 4), address)] += seconds
+
+    @hours_guard
+    def hours_region(self, address, category, prev, seconds):
+        """Flying seconds of a segment, filed by the region of its first fix (rounded to 0.01 degrees, as
+        region_fix, whose lookups region_at has cached) and by the launch region of its session: a run of
+        flying segments with no gap over LAUNCH_SESSION, whose region is that of its first flying fix.
+        Nothing is kept per segment: the sums are per (kind, country, region), a few hundred keys."""
+        kind = HOURS_KIND[category]
+        here = sources.region_at(round(prev[1], 2), round(prev[2], 2))
+        self.hr_pos[(kind, here[0], here[1])] += seconds
+        s = self.hr_open.get(address)
+        if s is None or prev[0] - s[0] > LAUNCH_SESSION:
+            s = self.hr_open[address] = [0, here]
+        s[0] = prev[0] + seconds
+        self.hr_launch[(kind, s[1][0], s[1][1])] += seconds
 
     @staticmethod
     def coverage_band(agl):
@@ -3863,6 +3906,7 @@ class Nightly:
         self.silent_at = epoch + SILENT_EVERY
         cutoff = epoch - SILENT_AFTER
         self.addr_fix = {k: v for k, v in self.addr_fix.items() if v[0] >= cutoff}
+        self.hr_open = {k: v for k, v in self.hr_open.items() if v[0] >= cutoff}
         self.zero.prune(cutoff)
         for key in [k for k, r in self.parked_runs.items() if r.t1 < cutoff]:
             self.close_parked(key, self.parked_runs.pop(key))
@@ -3904,7 +3948,7 @@ class Nightly:
         synthetic day with five times the traffic of 31 October 2026 these held about 170 MB, and the rows
         added 80 MB to the pass's own peak."""
         for name in ("last_fix", "addr_fix", "cut", "rose_wait", "wave_last", "launch_last", "winch_recent",
-                     "hour_fixes", "drone_session", "drone_index", "crewed_index", "drone_active",
+                     "hour_fixes", "hr_open", "drone_session", "drone_index", "crewed_index", "drone_active",
                      "encounters_open", "cg_radio", "cg_heard", "parked_runs", "powered"):
             getattr(self, name).clear()
         self.zero.feed_break()
@@ -3986,13 +4030,14 @@ class Nightly:
         the tows the launches find.
         """
         out = {"conspicuity": {}, "patterns": {}, "stations": {}, "regions": {}, "makers": {}, "device_pattern": {},
-               "station_rose": {}, "station_unique": {}}
+               "station_rose": {}, "station_unique": {}, "hours_region": {}}
         for family, compute in (("patterns", self.rows_patterns), ("conspicuity", self.rows_conspicuity),
                                 ("stations", self.rows_stations), ("regions", self.rows_regions),
                                 ("makers", self.rows_makers),
                                 ("device_pattern", self.rows_device_pattern),
                                 ("station_rose", self.rows_station_rose),
-                                ("station_unique", self.rows_station_unique_family)):
+                                ("station_unique", self.rows_station_unique_family),
+                                ("hours_region", self.rows_hours_region)):
             if family in self.failed:
                 continue                        # already failed during the pass
             try:
@@ -4009,6 +4054,19 @@ class Nightly:
         return {"daily_device_regions": (("day", "device_id", "source", "category", "country", "region"),
                                          [(day, d, tc, cat, cc, reg) for (d, tc, cc, reg), cat
                                           in sorted(self.regions.items())])}
+
+    def rows_hours_region(self):
+        """One row per kind, attribution ('position' or 'launch'), country and region with flying seconds that day.
+        A point in a country without a region has region '-' (as daily_device_regions); the sea is country ''
+        and region ''."""
+        day = self.day.isoformat()
+        acc = collections.defaultdict(float)
+        for (kind, cc, region), sec in self.hr_pos.items():
+            acc[(kind, "position", cc or "", (region or "-") if cc else "")] += sec
+        for (kind, cc, region), sec in self.hr_launch.items():
+            acc[(kind, "launch", cc or "", (region or "-") if cc else "")] += sec
+        return {"daily_region_hours": (("day", "kind", "attribution", "country", "region", "seconds"),
+                                       [(day, k, a, cc, reg, round(sec)) for (k, a, cc, reg), sec in sorted(acc.items())])}
 
     def rows_makers(self):
         """METHOD.md 10.8: one row per FANET, FLARM or ADS-L device address heard that day. The maker is the
@@ -4840,7 +4898,7 @@ def snapshot_endpoints(family):
         return tuple(PATTERN_SNAPSHOTS)
     if family == "conspicuity":
         return tuple(e for e in every if e not in PATTERN_SNAPSHOTS)
-    if family in ("stations", "regions", "makers", "device_pattern", "station_rose"):
+    if family in ("stations", "regions", "makers", "device_pattern", "station_rose", "hours_region"):
         return ()                       # no endpoint of these is frozen monthly: the table is the record
     return tuple(every)
 
@@ -5001,6 +5059,14 @@ def print_dry_run(tables, run_row):
             for cc in top[:25]:
                 regs = sorted(((len(v), reg) for (c, reg), v in by_reg.items() if c == cc), reverse=True)
                 print(f"   {cc} {len(by_cc[cc]):6d}: " + ", ".join(f"{reg or '-'} {k}" for k, reg in regs[:6]))
+            continue
+        if table == "daily_region_hours":
+            tot = collections.defaultdict(float)
+            for r in rows:
+                tot[(r[1], r[2])] += r[5]
+            for (kind, how), sec in sorted(tot.items()):
+                print(f"   {kind:12s} {how:8s} {sec / 3600:9.2f} h")
+            print(f"   countries {len({r[3] for r in rows})}, regions {len({(r[3], r[4]) for r in rows})}")
             continue
         if table == "daily_device_makers":
             print_makers_dry_run(rows)
@@ -5286,7 +5352,7 @@ def main():
     families = n.rows()
     tables = {**families["conspicuity"], **families["patterns"], **families["stations"], **families["regions"],
               **families["makers"], **families["device_pattern"], **families["station_rose"],
-              **families["station_unique"]}
+              **families["station_unique"], **families["hours_region"]}
     # daily_quality.check_name is varchar(64) (widened on 7 October 2026 after a
     # 35-character name made a recompute fail): fail here, in a dry run too.
     long = {r[3] for r in tables.get("daily_quality", ((), []))[1] if len(r[3]) > 64}
@@ -5392,7 +5458,7 @@ def main():
     failed = dict(n.failed)
     written = []
     for family in ("conspicuity", "patterns", "stations", "regions", "makers", "device_pattern", "station_rose",
-                   "station_unique"):
+                   "station_unique", "hours_region"):
         if family in failed:
             continue
         if args.dry_run:
