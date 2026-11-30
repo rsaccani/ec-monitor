@@ -750,7 +750,7 @@ NO_CELL = -32768
 # daily_drone_encounters holds the days before it (METHOD.md 10.1, 10.2).
 DRONE_ENCOUNTERS_UNIFIED_FROM = datetime.date(2026, 10, 27)
 CELL_DEG = 0.25
-DEM_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "europe_15s.i16")
+DEM_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "world_15s_tiles.i16")
 
 
 def dem_path():
