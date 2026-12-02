@@ -173,6 +173,13 @@ and a summer Saturday carries many times the traffic of an autumn weekday.
 - Before merging, run the nightly's dry run on a busy day with and without the change: the output
   must be identical, or differ only as intended, and the `Peak memory` line goes in the commit
   message. `NIGHTLY_TRACE=1` shows the allocating lines, at about six times the run time.
+- The run time goes in the commit message too, from the same pair of runs: elapsed and user CPU
+  seconds (`/usr/bin/time`), with and without the change. The nightly already takes about an hour on
+  a busy November day and must end before the morning, and summer traffic is several times larger,
+  so a few percent per change adds up. On the host two runs of the same code differ by up to about
+  5%, more when another job shares the two cores: alternate the runs (with, without, with, without)
+  or use a full day, and when the difference is smaller than that, say so and give a
+  microbenchmark of the new code per call instead.
 
 ### Database Operations
 - Use connection pooling where possible
