@@ -2396,6 +2396,7 @@ class SourceTracker:
         self.encounters_cache = (0, None)
         self.regions_cache = (0, None)
         self.makers_cache = (0, None)
+        self.region_hours_cache = (0, None)
         self._signatures = {}     # cache attribute -> what its tables looked like when last computed
         self.snapshot_cache = {}  # (month, endpoint) -> (time, JSON text)
         # Set by app.py to its JSON serialiser: the large statistics are then
@@ -4718,6 +4719,29 @@ class SourceTracker:
                     "category_names": {**{str(k): v for k, v in CATEGORY_NAMES.items()}, "255": "Unknown"},
                     "rows": rows}
         return self._cached("regions", "regions_cache", compute, self._nightly_signature("daily_device_regions"))
+
+    def region_hours_stats(self):
+        """Flight hours per month, kind, attribution, country and region (daily_region_hours), from the nightly.
+
+        kind is free_flight, glider, powered (categories 2, 8 and 9) or helicopter, the kinds of the published
+        hours; attribution 'position' files each stretch of flight where it was flown, 'launch' the whole
+        session in the region of its first flying fix. country '' is the sea; region '-' a country without
+        regions. Each month lists the days it holds, since a month in progress, or one before the table
+        existed, is not whole.
+        """
+        def compute(cur):
+            cur.execute("SELECT DATE_FORMAT(day, '%Y-%m'), kind, attribution, country, region, SUM(seconds) "
+                        "FROM daily_region_hours GROUP BY 1, 2, 3, 4, 5")
+            rows = [{"month": m, "kind": k, "attribution": a, "country": c, "region": r,
+                     "hours": round(int(sec) / 3600, 1)}
+                    for m, k, a, c, r, sec in sorted(cur.fetchall())]
+            cur.execute("SELECT DISTINCT day FROM daily_region_hours ORDER BY day")
+            days = {}
+            for (day,) in cur.fetchall():
+                days.setdefault(day.strftime("%Y-%m"), []).append(day.isoformat())
+            return {"months": [{"month": m, "first": d[0], "last": d[-1], "days": len(d)} for m, d in sorted(days.items())],
+                    "rows": rows}
+        return self._cached("region hours", "region_hours_cache", compute, self._nightly_signature("daily_region_hours"))
 
     def makers_stats(self):
         """Devices per month, source, maker and firmware (METHOD.md 10.8), no address.

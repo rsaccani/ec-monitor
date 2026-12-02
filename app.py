@@ -12,6 +12,7 @@ import sys
 from flask import Flask, jsonify, render_template, request
 from threading import Thread
 import pymysql
+import calendar
 import csv
 import json
 import requests
@@ -1031,6 +1032,60 @@ def get_regions():
         return app.json.dumps(out) + "\n", "application/json", None
 
     return _cached(stat, ("devices-by-region", csv_out, month, country), build)
+
+
+@app.route(API + "/region-hours")
+def get_region_hours():
+    """Flight hours per country, or per region of one country, for one month (nightly, daily_region_hours).
+
+    ?month=YYYY-MM (default: the latest month on record), ?country=XX for the regions of one country (the
+    sea is country 'sea'). Without ?country each row is a country's total, its regions summed.
+    """
+    if tracker is None or SKIP_STATS_DATABASE:
+        return jsonify({})
+    month = request.args.get("month")
+    country = request.args.get("country")
+    if month is not None and not re.fullmatch(r"\d{4}-\d{2}", month):
+        return jsonify({"error": "month must be YYYY-MM"}), 400
+    if country is not None and not re.fullmatch(r"[A-Za-z]{2}|sea", country):
+        return jsonify({"error": "country must be a two-letter ISO code or sea"}), 400
+    country = None if country is None else "" if country == "sea" else country.upper()
+    try:
+        stat = tracker.region_hours_stats()
+    except pymysql.MySQLError as e:
+        main_logger.error(f"Error reading the hours by region: {e}")
+        return jsonify({})
+    csv_out = request.args.get("format") == "csv"
+
+    def build():
+        whole = stat.thaw() if isinstance(stat, sources.Frozen) else stat
+        # Default: the latest whole month, so that the page does not open on the one or two days of a new one.
+        whole_months = [m["month"] for m in whole["months"]
+                        if m["days"] == calendar.monthrange(int(m["month"][:4]), int(m["month"][5:]))[1]]
+        picked = month or (whole_months[-1] if whole_months else
+                           whole["months"][-1]["month"] if whole["months"] else None)
+        if country is not None:
+            rows = [{k: r[k] for k in ("kind", "attribution", "country", "region", "hours")}
+                    for r in whole["rows"] if r["month"] == picked and r["country"] == country]
+        else:
+            tot = {}
+            for r in whole["rows"]:
+                if r["month"] == picked:
+                    key = (r["kind"], r["attribution"], r["country"])
+                    tot[key] = tot.get(key, 0) + r["hours"]
+            rows = [{"kind": k, "attribution": a, "country": c, "hours": round(h, 1)}
+                    for (k, a, c), h in sorted(tot.items())]
+        if csv_out:
+            buf = StringIO()
+            fields = ["month", "kind", "attribution", "country"] + (["region"] if country is not None else []) + ["hours"]
+            writer = csv.DictWriter(buf, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows({"month": picked, **r} for r in rows)
+            return buf.getvalue(), "text/csv", {"Content-Disposition": 'attachment; filename="hours-by-region.csv"'}
+        out = {"months": whole["months"], "month": picked, "country": country, "rows": rows}
+        return app.json.dumps(out) + "\n", "application/json", None
+
+    return _cached(stat, ("hours-by-region", csv_out, month, country), build)
 
 
 @app.route(API + "/makers")
