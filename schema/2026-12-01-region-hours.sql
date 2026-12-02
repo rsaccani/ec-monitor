@@ -15,3 +15,6 @@ CREATE TABLE IF NOT EXISTS `daily_region_hours` (
   `seconds` int(10) unsigned NOT NULL,
   PRIMARY KEY (`day`, `kind`, `attribution`, `country`, `region`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- The nightly replaces a day by DELETE then INSERT (write_family); the service user needs both.
+GRANT SELECT, INSERT, DELETE ON ads_l.daily_region_hours TO 'ads_user'@'localhost';
