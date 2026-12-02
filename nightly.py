@@ -5304,6 +5304,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="print the aggregates instead of writing them")
     ap.add_argument("--unique-dump", help="with --dry-run, write the daily_station_unique rows to this file, tab-separated")
     ap.add_argument("--rose-dump", help="with --dry-run, write the daily_station_rose rows to this file, as JSON lines")
+    ap.add_argument("--region-hours-dump",
+                    help="with --dry-run, write the daily_region_hours rows to this file, tab-separated "
+                         "(tools/region_hours_backfill.py loads them)")
     ap.add_argument("--hours", help="only these hours of the day, e.g. 12-13 (for testing)")
     ap.add_argument("--snapshot", action="store_true",
                     help="also take the monthly snapshot of the day's month, even if it is not its last day")
@@ -5411,6 +5414,10 @@ def main():
             with open(args.rose_dump, "w") as out:
                 for row in tables.get("daily_station_rose", ((), []))[1]:
                     out.write(json.dumps(row) + "\n")
+        if args.region_hours_dump and "hours_region" not in n.failed:
+            with open(args.region_hours_dump, "w") as out:
+                for row in tables.get("daily_region_hours", ((), []))[1]:
+                    out.write("\t".join(str(x) for x in row) + "\n")
         if "stations" not in n.failed:
             print_stations_dry_run(n, tables)
             print_coverage_dry_run(n, tables)
