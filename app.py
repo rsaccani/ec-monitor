@@ -1038,15 +1038,18 @@ def get_regions():
 def get_region_hours():
     """Flight hours per country, or per region of one country, for one month (nightly, daily_region_hours).
 
-    ?month=YYYY-MM (default: the latest month on record), ?country=XX for the regions of one country (the
-    sea is country 'sea'). Without ?country each row is a country's total, its regions summed.
+    ?month=YYYY-MM, or ?month=YYYY for the months of that year summed (default: the latest whole month),
+    ?country=XX for the regions of one country (the sea is country 'sea'). Without ?country each row is a
+    country's total, its regions summed. "monthly" holds the hours of every month on record per kind and
+    attribution, for the whole world or for the country asked, "country_monthly" (without ?country) the same
+    per country, for groups of countries summed by the page, and "years" the years with their months.
     """
     if tracker is None or SKIP_STATS_DATABASE:
         return jsonify({})
     month = request.args.get("month")
     country = request.args.get("country")
-    if month is not None and not re.fullmatch(r"\d{4}-\d{2}", month):
-        return jsonify({"error": "month must be YYYY-MM"}), 400
+    if month is not None and not re.fullmatch(r"\d{4}(-\d{2})?", month):
+        return jsonify({"error": "month must be YYYY-MM or YYYY"}), 400
     if country is not None and not re.fullmatch(r"[A-Za-z]{2}|sea", country):
         return jsonify({"error": "country must be a two-letter ISO code or sea"}), 400
     country = None if country is None else "" if country == "sea" else country.upper()
@@ -1064,17 +1067,35 @@ def get_region_hours():
                         if m["days"] == calendar.monthrange(int(m["month"][:4]), int(m["month"][5:]))[1]]
         picked = month or (whole_months[-1] if whole_months else
                            whole["months"][-1]["month"] if whole["months"] else None)
+        # A year is the months of it on record, summed: the rows of a month are matched by prefix.
+        def inside(r):
+            return r["month"] == picked or (picked is not None and len(picked) == 4 and r["month"][:4] == picked)
+
+        tot, monthly, by_country = {}, {}, {}
+        for r in whole["rows"]:
+            if country is not None and r["country"] != country:
+                continue
+            key = (r["month"], r["kind"], r["attribution"])
+            monthly[key] = monthly.get(key, 0) + r["hours"]
+            if country is None:
+                key += (r["country"],)
+                by_country[key] = by_country.get(key, 0) + r["hours"]
+            if inside(r):
+                key = (r["kind"], r["attribution"], r["country"]) + ((r["region"],) if country is not None else ())
+                tot[key] = tot.get(key, 0) + r["hours"]
         if country is not None:
-            rows = [{k: r[k] for k in ("kind", "attribution", "country", "region", "hours")}
-                    for r in whole["rows"] if r["month"] == picked and r["country"] == country]
+            rows = [{"kind": k, "attribution": a, "country": c, "region": g, "hours": round(h, 1)}
+                    for (k, a, c, g), h in sorted(tot.items())]
         else:
-            tot = {}
-            for r in whole["rows"]:
-                if r["month"] == picked:
-                    key = (r["kind"], r["attribution"], r["country"])
-                    tot[key] = tot.get(key, 0) + r["hours"]
             rows = [{"kind": k, "attribution": a, "country": c, "hours": round(h, 1)}
                     for (k, a, c), h in sorted(tot.items())]
+        years = {}
+        for m in whole["months"]:
+            y = years.setdefault(m["month"][:4], {"year": m["month"][:4], "months": 0, "days": 0,
+                                                  "first": m["first"], "last": m["last"]})
+            y["months"] += 1
+            y["days"] += m["days"]
+            y["last"] = m["last"]
         if csv_out:
             buf = StringIO()
             fields = ["month", "kind", "attribution", "country"] + (["region"] if country is not None else []) + ["hours"]
@@ -1082,7 +1103,13 @@ def get_region_hours():
             writer.writeheader()
             writer.writerows({"month": picked, **r} for r in rows)
             return buf.getvalue(), "text/csv", {"Content-Disposition": 'attachment; filename="hours-by-region.csv"'}
-        out = {"months": whole["months"], "month": picked, "country": country, "rows": rows}
+        out = {"months": whole["months"], "years": list(years.values()), "month": picked, "country": country,
+               "monthly": [{"month": m, "kind": k, "attribution": a, "hours": round(h, 1)}
+                           for (m, k, a), h in sorted(monthly.items())],
+               "rows": rows}
+        if country is None:
+            out["country_monthly"] = [{"month": m, "kind": k, "attribution": a, "country": c, "hours": round(h, 1)}
+                                      for (m, k, a, c), h in sorted(by_country.items())]
         return app.json.dumps(out) + "\n", "application/json", None
 
     return _cached(stat, ("hours-by-region", csv_out, month, country), build)
