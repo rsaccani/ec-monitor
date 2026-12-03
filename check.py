@@ -729,7 +729,7 @@ class DeviceCheck:
         if self.terrain is not None and alt_m is not None:
             ground = self.terrain.elevation(lat, lon)
             if ground is not None:
-                last["agl_m"] = round(alt_m - ground)
+                last["agl_m"] = round(sources.height_above_ground(alt_m, ground))
         if s.via == "radio" and station:
             where = self.stations.get(station)
             last.update({"receiver": station, "snr_db": snr})

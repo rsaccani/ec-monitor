@@ -526,6 +526,14 @@ last seen before it, which is where coverage gave way:
   some tens of metres to over a hundred, which moves segments near a band
   boundary without changing a band's result. Outside that area the height
   above the ground is unknown.
+  The interpolated surface is also a few metres too high on many airfields
+  and valley floors, so an aircraft standing on the ground can come out 1 to
+  8 m below it. Such heights are kept as they are, since they show where the
+  model is too high, and fall in the lowest band. The nightly log counts the
+  heights below the model by how far below they were: on 14 November 2026
+  about 740,000 lookups, more than half by less than 5 m and 4% by 50 m or
+  more, which is beyond any error of the model near an airfield and most
+  likely an altitude wrong at the source.
 - **Cell**, a square of 0.25 degrees (about 28 by 19 km in the Alps), for a
   map of where each channel loses aircraft.
 

@@ -21,6 +21,8 @@ the key (the receiver's number plus one). A key of one receiver is unique, a key
 import collections
 import time
 
+import sources     # sources imports this module too: height_above_ground is only looked up at call time
+
 SYSTEMS = frozenset({"OGFLR", "OGNFNT", "OGADSL", "OGNTRK", "OGPAW"})   # after sources.packet_system
 NOT_AIRCRAFT = (14, 15)          # the OGN categories of ground support and of static objects
 MIN_KT = 3                       # knots: the least that is 5 km/h or more
@@ -78,7 +80,7 @@ class Unique:
                 self.no_ground += 1
                 band = UNKNOWN
             else:
-                agl = alt_m - ground
+                agl = sources.height_above_ground(alt_m, ground)
                 band = 0 if agl < BANDS_M[0] else 1 if agl < BANDS_M[1] else 2
             d[a] = band | (g << 2)
         else:

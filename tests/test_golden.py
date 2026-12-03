@@ -29,8 +29,14 @@ def test_normalise_log_strips_noise():
     log = ("2026-11-03 01:02:03,456 INFO: OGN device database: 34,567 types, 89 not to be tracked\n"
            "2026-11-03 01:02:04,000 WARNING: Wave: the wind request failed (URLError: x); retrying once\n"
            "2026-11-03 01:02:05,000 INFO: 12 stations\n"
-           "2026-11-03 01:02:06,000 INFO: Peak memory 812 MB (RSS, terrain cache included), anonymous 640 MB\n")
-    assert golden_run.normalise_log(log) == "INFO: 12 stations\nINFO: Peak memory N MB\n"
+           "2026-11-03 01:02:06,000 INFO: Peak memory 812 MB (RSS, terrain cache included), anonymous 640 MB\n"
+           "2026-11-03 01:02:07,000 INFO: Garbage rule: 5 pairs; anon 183 MB, peak 201 MB\n"
+           "2026-11-03 01:02:08,000 INFO: hour 7: anon 190 MB; garbage dropped 3, streams 9\n"
+           "2026-11-03 01:02:09,000 INFO: hour 8: anon None MB; garbage dropped 4, streams 9\n")
+    assert golden_run.normalise_log(log) == ("INFO: 12 stations\nINFO: Peak memory N MB\n"
+                                             "INFO: Garbage rule: 5 pairs; anon N MB, peak N MB\n"
+                                             "INFO: hour 7: anon N MB; garbage dropped 3, streams 9\n"
+                                             "INFO: hour 8: anon N MB; garbage dropped 4, streams 9\n")
 
 
 def test_normalise_stdout_masks_hashes_and_elapsed():

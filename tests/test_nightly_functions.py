@@ -288,3 +288,18 @@ def test_samples_series_round_trip():
     assert list(s) == [(200, 7), (300, 32767)]
     with pytest.raises(IndexError):
         del s[5]
+
+
+def test_height_above_ground_keeps_the_sign_and_counts():
+    import sources
+    before = list(sources.AGL_BELOW)
+    assert sources.height_above_ground(None, 100) is None
+    assert sources.height_above_ground(100, None) is None
+    assert sources.height_above_ground(150, 100) == 50
+    assert sources.height_above_ground(100, 100) == 0
+    assert sources.AGL_BELOW == before                          # nothing below the model so far
+    for below, expected_bin in ((1, 0), (2, 1), (4.9, 1), (5, 2), (9, 2), (10, 3), (19, 3), (20, 4), (49, 4), (50, 5), (900, 5)):
+        assert abs(sources.height_above_ground(100 - below, 100) + below) < 1e-9
+        assert sources.AGL_BELOW[expected_bin] == before[expected_bin] + 1
+        before[expected_bin] += 1
+    assert sources.AGL_BELOW == before

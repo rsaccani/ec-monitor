@@ -19,6 +19,7 @@ ELAPSED = re.compile(r", \d+ s$")
 WAVE_WIND = re.compile(r"Wave: the wind request|Wave: .*wind.*(failed|retry)", re.I)
 DDB_COUNT = re.compile(r"OGN device database: [\d,]+ types, [\d,]+ not to be tracked")
 PEAK = re.compile(r"Peak memory \d+ MB .*anonymous \S+ MB")
+HOURLY_MB = re.compile(r"\b(anon|peak) (?:\d+|None) MB")   # the per-hour "anon N MB" and "peak N MB" of the memory lines
 HASH8 = re.compile(r"^(\s+)[0-9a-f]{8}\b", re.M)
 HASHED_SECTIONS = ("== declared drones that circled", "== garbage pairs")
 
@@ -29,7 +30,8 @@ def normalise_log(text):
         line = LOG_TIME.sub("", line)
         if WAVE_WIND.search(line) or DDB_COUNT.search(line):
             continue
-        out.append(PEAK.sub("Peak memory N MB", line))
+        line = PEAK.sub("Peak memory N MB", line)
+        out.append(HOURLY_MB.sub(r"\1 N MB", line))
     return "\n".join(out) + "\n"
 
 

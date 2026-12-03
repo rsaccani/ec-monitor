@@ -938,6 +938,35 @@ def agl_band(agl_m):
 
 TERRAIN_SEA_TILE = 0xFFFFFFFF
 
+# How far below the terrain model the heights below it were, m: the upper edges of 0-2, 2-5, 5-10, 10-20
+# and 20-50, and 50 or more after the last. AGL_BELOW holds one counter per bin; height_above_ground() adds
+# to it, so the nightly can log how often and by how much an altitude fell below the model.
+AGL_BELOW_EDGES = (2, 5, 10, 20, 50)
+AGL_BELOW = [0] * (len(AGL_BELOW_EDGES) + 1)
+
+
+def height_above_ground(alt_m, ground):
+    """Height of an aircraft above the terrain model, m, signed: None when either input is None.
+
+    The model (ETOPO 2022, bilinear) is a few metres too high on many airfields and valley floors, so an
+    aircraft standing on the ground comes out at -1 to -8 m, and an altitude wrong at the source can put
+    it far lower. The height is kept as it is, since it says how good the model and the altitude are
+    there, and each negative one is counted in AGL_BELOW by how far below the model it was.
+    """
+    if alt_m is None or ground is None:
+        return None
+    agl = alt_m - ground
+    if agl >= 0:
+        return agl
+    below = -agl
+    i = 0
+    for edge in AGL_BELOW_EDGES:
+        if below < edge:
+            break
+        i += 1
+    AGL_BELOW[i] += 1
+    return agl
+
 
 class Terrain:
     """Elevation lookups in a raw int16 grid (see the .json beside it), memory-mapped.
@@ -995,6 +1024,9 @@ class Terrain:
 
     def elevation(self, lat, lon):
         """Metres, 0 over the sea, None outside the model.
+
+        A height above ground is height_above_ground(altitude, this value), which counts the heights
+        that come out below the model (a few metres on many airfields and valley floors).
 
         Interpolated between the centres of the four nearest cells (METHOD.md,
         section 3): on a slope the value of the one cell containing the point
@@ -2691,7 +2723,7 @@ class SourceTracker:
         # Where and how high: attributed to the point where it was last seen.
         month = day[:7]
         ground = self.terrain.elevation(plat, plon)
-        agl = palt - ground if palt is not None and ground is not None else None
+        agl = height_above_ground(palt, ground)
         det = self.detail[(month, tocall, via, category, msl_band(palt), agl_band(agl))]
         det[0] += 1
         det[3] += seconds
@@ -2806,7 +2838,7 @@ class SourceTracker:
         interval = max(RADIO_CADENCE[s][2] for s, ts in heard.items() if t - ts <= SESSION_BREAK)
         late = max(0.0, seconds - interval - CADENCE_TOLERANCE)
         ground = self.terrain.elevation(prev[1], prev[2])
-        agl = prev[4] - ground if prev[4] is not None and ground is not None else None
+        agl = height_above_ground(prev[4], ground)
         det = self.detail[(month, AIRCRAFT, "radio", category, msl_band(prev[4]), agl_band(agl))]
         det[40] += seconds
         det[41] += late
@@ -2817,7 +2849,7 @@ class SourceTracker:
     def count_vanish(self, month, tocall, via, category, lat, lon, alt_m, silent_seconds):
         """One disappearance, at the height of the last position seen (METHOD.md)."""
         ground = self.terrain.elevation(lat, lon)
-        agl = alt_m - ground if alt_m is not None and ground is not None else None
+        agl = height_above_ground(alt_m, ground)
         det = self.detail[(month, tocall, via, category, msl_band(alt_m), agl_band(agl))]
         for i, minutes in enumerate(VANISH_MINUTES):
             if silent_seconds > minutes * 60:
@@ -4914,8 +4946,9 @@ class SourceTracker:
         lat, lon, alt_ft = pkt["lat"], pkt["lon"], pkt.get("altitude")
         if alt_ft is not None:
             ground = self.terrain.elevation(lat, lon)
-            if ground is not None:
-                out["agl"] = round(alt_ft * 0.3048 - ground)
+            agl = height_above_ground(alt_ft * 0.3048, ground)
+            if agl is not None:
+                out["agl"] = round(agl)
         station = self.stations.get(pkt.get("station")) if via == "radio" else None
         if station is not None:
             out["km"] = round(_distance(lat, lon, station[0], station[1]) / 1000, 1)

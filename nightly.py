@@ -2495,11 +2495,11 @@ class Nightly:
         agl = None
         if self.p and am in TOWED and alt_m is not None:
             ground = self.terrain.elevation(lat, lon)
-            agl = alt_m - ground if ground is not None else None
+            agl = sources.height_above_ground(alt_m, ground)
             self.pattern(self.launch_fix, address, am, t, lat, lon, agl, kt, alt_m, course)
         if am == DRONE and self.unified and alt_m is not None:
             ground = self.terrain.elevation(lat, lon)
-            agl = alt_m - ground if ground is not None else None
+            agl = sources.height_above_ground(alt_m, ground)
         if (ck is not None and alt_m is not None and not PACKET_CATEGORY
                 and (am == DRONE or (kt or 0) >= sources.FLYING_KT.get(am, sources.AIRBORNE_KT))):
             r = sources._rot.search(body) if tocall in sources.TURN_RATE_SOURCES else None
@@ -2602,7 +2602,9 @@ class Nightly:
             if run is None:
                 if agl is None:
                     ground = self.terrain.elevation(lat, lon)
-                    agl = alt - ground if ground is not None else -1e9
+                    agl = sources.height_above_ground(alt, ground)
+                    if agl is None:
+                        agl = -1e9
                 run = tr.runs[ref] = [t, ft, t, 0.0, 0, agl, 0.0]
             run[2] = t
             run[3] += (kt or 0) * 1.852
@@ -2887,7 +2889,8 @@ class Nightly:
                 f = self.flight.get(address)
                 if f is not None and not f[11] and t - f[3] <= sources.SESSION_BREAK:
                     ground = self.terrain.elevation(lat, lon)
-                    if ground is not None and alt_m - ground <= FLIGHT_STOP_AGL:
+                    agl = sources.height_above_ground(alt_m, ground)
+                    if agl is not None and agl <= FLIGHT_STOP_AGL:
                         # Seen standing on the ground since its last airborne
                         # fix: the landing, where and at what altitude.
                         f[11] = (lat, lon, alt_m)
@@ -2905,7 +2908,7 @@ class Nightly:
             self.pattern(self.pattern_segment, address, category, prev, t, lat, lon, kt, seconds, local, alt_m)
         if self.c and category == DRONE:
             ground = self.terrain.elevation(prev[1], prev[2])
-            agl = prev[4] - ground if prev[4] is not None and ground is not None else None
+            agl = sources.height_above_ground(prev[4], ground)
             kmh = ((prev[3] or 0) + (kt or 0)) / 2 * 1.852
             self.drone_air[(math.floor(prev[1]), math.floor(prev[2]), band(agl, DRONE_HEIGHT_EDGES),
                             band(kmh, DRONE_SPEED_EDGES), address)] += seconds
@@ -2936,7 +2939,7 @@ class Nightly:
         if family is None:
             return None
         ground = self.terrain.elevation(lat, lon)
-        band = self.coverage_band(alt_m - ground if alt_m is not None and ground is not None else None)
+        band = self.coverage_band(sources.height_above_ground(alt_m, ground))
         if band is None:
             return None
         cells = self.cg_cells.get(address)
@@ -3002,7 +3005,7 @@ class Nightly:
         for i in range(0, len(a), 5):
             t, lat, lon, kt, alt = a[i:i + 5]
             ground = self.terrain.elevation(lat, lon)
-            agl = alt - ground if alt > -9000 and ground is not None else None
+            agl = sources.height_above_ground(alt, ground) if alt > -9000 else None
             rows.append((t, lat, lon, kt * 1.852 if kt >= 0 else None, agl))
         def airborne(r):
             return (r[3] or 0) >= DF_AIR_KMH or (r[4] or 0) > DF_AIR_AGL
@@ -3108,11 +3111,10 @@ class Nightly:
         if category == HELICOPTER:
             night = int(sun_elevation(prev[0] + seconds / 2, prev[1], prev[2]) < NIGHT_SUN_DEG)
             h = self.heli[(math.floor(prev[1]), math.floor(prev[2]), night,
-                           band(prev[4] - ground if prev[4] is not None and ground is not None else None,
-                                AGL_HOUR_EDGES))]
+                           band(sources.height_above_ground(prev[4], ground), AGL_HOUR_EDGES))]
             h[0] += seconds
             h[1].add(address)
-        agl_band = band(prev[4] - ground if prev[4] is not None and ground is not None else None, AGL_HOUR_EDGES)
+        agl_band = band(sources.height_above_ground(prev[4], ground), AGL_HOUR_EDGES)
         if category == DRONE:
             self.drone_agl[(hour, agl_band, address, self.terrain_of(prev[1], prev[2]))] += seconds
         else:
@@ -3121,8 +3123,8 @@ class Nightly:
             if category in CIRCLE_CATEGORIES:
                 self.addr_hour_air[(address, hour, terrain)] += seconds
         self.flight_segment(address, category, prev, t, lat, lon, seconds,
-                            prev[4] - ground if prev[4] is not None and ground is not None else None,
-                            alt_m, alt_m - ground if alt_m is not None and ground is not None else None)
+                            sources.height_above_ground(prev[4], ground),
+                            alt_m, sources.height_above_ground(alt_m, ground))
         if category == DRONE:
             # Per address, so that a crewed aircraft declared a drone can be
             # filed apart once the day's evidence is in (evidence()).
@@ -3503,7 +3505,7 @@ class Nightly:
         if alt_m is not None and t - r.agl_t >= PARKED_AGL_EVERY:
             ground = self.terrain.elevation(lat, lon)
             if ground is not None:
-                r.agl.append(alt_m - ground)
+                r.agl.append(sources.height_above_ground(alt_m, ground))
                 r.agl_t = t
 
     def close_parked(self, key, r):
@@ -4616,7 +4618,7 @@ class Nightly:
         grounds = []
         for p in (pa, pb):
             g = self.terrain.elevation(p[0], p[1])
-            grounds.append(None if g is None else int(round(p[2] - g)))
+            grounds.append(None if g is None else int(round(sources.height_above_ground(p[2], g))))
         alt_a, alt_b = int(round(pa[2])), int(round(pb[2]))
         above = "a" if pa[2] - pb[2] > 0.5 else "b" if pb[2] - pa[2] > 0.5 else ""
         stamp = datetime.datetime.fromtimestamp(int(T), datetime.timezone.utc).replace(tzinfo=None)
@@ -5495,6 +5497,11 @@ def main():
         for family in written:
             if snapshot_endpoints(family):
                 snapshot(day.strftime("%Y-%m"), args.dry_run, family)
+    below = sources.AGL_BELOW
+    logger.info(f"Heights below the terrain model: {sum(below):,} lookups; by how far, m: " + ", ".join(
+                    f"{lo}-{hi}: {k:,}" for lo, hi, k in zip((0,) + sources.AGL_BELOW_EDGES,
+                                                              sources.AGL_BELOW_EDGES, below))
+                + f", {sources.AGL_BELOW_EDGES[-1]} or more: {below[-1]:,}")
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     logger.info(f"Peak memory {rss / 1024:.0f} MB (RSS, terrain cache included), anonymous {n.anon_peak} MB")
     return 1 if failed else 0
