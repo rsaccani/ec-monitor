@@ -5,11 +5,13 @@ import json
 import pickle
 import threading
 import time
+from unittest import mock
 
 import check
 
 STATIONS = {"RXONE": (46.00, 9.00), "RXTWO": (46.30, 9.40), "RXTHREE": (45.80, 8.70)}
 ADDRESSES = ("DD1001", "DD1002", "3E0003")
+NOW = int(time.time())
 
 
 def body(t, lat, lon, snr, khz):
@@ -32,7 +34,10 @@ def feed(dc, start, n):
 
 
 def answers(dc):
-    return {a: json.dumps(dc.report(a), sort_keys=True) for a in ADDRESSES}
+    """Every address's report, all at the instant NOW: a report carries the time it was asked,
+    and two taken across a change of second would differ by that alone."""
+    with mock.patch.object(check.time, "time", return_value=NOW):
+        return {a: json.dumps(dc.report(a), sort_keys=True) for a in ADDRESSES}
 
 
 def worker(path):
@@ -41,7 +46,7 @@ def worker(path):
 
 def test_restart_keeps_every_answer(tmp_path):
     path = tmp_path / "check-state.pickle"
-    start = int(time.time()) - 6 * 3600
+    start = NOW - 6 * 3600
     old = worker(path)
     feed(old, start, 600)
     feed(old, start + 4 * 3600, 300)            # a second session, after a silence of hours
@@ -64,7 +69,7 @@ def as_v3(s):
 
 def test_version_3_state_reads_back_the_same(tmp_path):
     path = tmp_path / "check-state.pickle"
-    start = int(time.time()) - 3 * 3600
+    start = NOW - 3 * 3600
     old = worker(path)
     feed(old, start, 600)
     want = answers(old)
@@ -85,7 +90,7 @@ def test_version_3_state_reads_back_the_same(tmp_path):
 
 def test_new_worker_waits_for_the_old_ones_last_save(tmp_path, monkeypatch):
     path = tmp_path / "check-state.pickle"
-    start = int(time.time()) - 3600
+    start = NOW - 3600
     old = worker(path)
     feed(old, start, 100)
     old.save()                                  # the periodic save
