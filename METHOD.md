@@ -769,7 +769,7 @@ devices; daily and monthly totals per source, channel, category, height band
 and cell for the measures above; reception counts by angle; prediction errors
 by bin; the daily totals of section 10 and of PATTERNS.md, and for each
 aircraft that circled,
-its thermals to each side per day. Apart from the raw feed kept for seven
+its thermals to each side per day. Apart from the raw feed kept for 30
 days, described below, no track is stored, and the only positions kept are
 the last one of each device, for 24 hours, so that the device check can
 answer. The only per-device figures kept beyond 24 hours are the 30-day
@@ -2030,7 +2030,7 @@ flying than late October gives.
   kinds where it was measured. The live service applies the replacement and
   the limits from the deploy of 9 October 2026 on; the days before keep the
   figures they had, except those recomputed from the raw recording, which
-  covers seven days. The whole-day verdict on a stream needs the whole day,
+  covered seven days until 24 October 2026 and covers 30 since. The whole-day verdict on a stream needs the whole day,
   so only the nightly measures apply it, and the live flying time keeps the
   possible fixes of such a stream.
 - The nightly measures need the raw recording: a day the service was stopped
