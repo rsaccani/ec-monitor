@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1015" width="720" height="1015" role="img" aria-labelledby="t d">
+<title id="t">How a declared drone is classed</title>
+<desc id="d">Tests applied in order to an address that declares a drone; the first that matches decides.</desc>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;fill:#14212b}
+.bg{fill:#fbfcfa}.b{font-weight:600}.s{font-size:13px;fill:#4c5b66}.q{fill:#ffffff;stroke:#5d6d79}
+.out{fill:#eceeed;stroke:#9aa5ad}.keep{fill:#d9efe2;stroke:#2f8558}.ln{stroke:#5d6d79;fill:none;stroke-width:1.5}.hd{fill:#5d6d79}
+.ok{fill:#d9efe2}.mid{fill:#fbe7b8}.lost{fill:#f5cdc4}.err{stroke:#14212b;stroke-width:2.5;fill:none}.th{stroke:#5d6d79;stroke-dasharray:5 4}
+@media (prefers-color-scheme:dark){
+text{fill:#e4ebe9}.bg{fill:#121b22}.s{fill:#a9b6bd}.q{fill:#1b2730;stroke:#8395a0}.out{fill:#2a353d;stroke:#6b7a84}
+.keep{fill:#1d4432;stroke:#5fbf8c}.ln{stroke:#8395a0}.hd{fill:#8395a0}.ok{fill:#1d4432}.mid{fill:#5a4713}.lost{fill:#642e24}.err{stroke:#e4ebe9}.th{stroke:#8395a0}}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="bg" width="720" height="1015" rx="8"/>
+<rect class="q" x="20" y="20" width="370" height="54" rx="6"/>
+<text class="b" x="32" y="42">Address that sent category 13,</text>
+<text class="b" x="32" y="61">or was heard on Remote ID, that day</text>
+<path class="ln" marker-end="url(#a)" d="M60 74V100"/>
+<rect class="q" x="20" y="102" width="370" height="35" rx="6"/>
+<text class="b" x="32" y="124">Was it heard on Remote ID?</text>
+<rect class="keep" x="460" y="102" width="240" height="35" rx="6"/>
+<text class="b" x="472" y="124">Confirmed drone</text>
+<path class="ln" marker-end="url(#a)" d="M390 120H458"/><text class="s" x="402" y="114">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 137V163"/>
+<text class="s" x="70" y="155">no</text>
+<rect class="q" x="20" y="165" width="370" height="54" rx="6"/>
+<text class="b" x="32" y="187">Is 13 its majority category on at least one</text>
+<text class="b" x="32" y="206">of its systems?</text>
+<rect class="out" x="460" y="165" width="240" height="54" rx="6"/>
+<text class="b" x="472" y="187">Stray</text>
+<text class="s" x="472" y="206">data-quality page only</text>
+<path class="ln" marker-end="url(#a)" d="M390 183H458"/><text class="s" x="402" y="177">no</text>
+<path class="ln" marker-end="url(#a)" d="M60 219V245"/>
+<text class="s" x="70" y="237">yes</text>
+<rect class="q" x="20" y="247" width="370" height="92" rx="6"/>
+<text class="b" x="32" y="269">Is there evidence of a crewed aircraft?</text>
+<text class="s" x="32" y="288">ADS-B emitter category; or crewed type in the</text>
+<text class="s" x="32" y="307">database and a thermal; or, with no database type,</text>
+<text class="s" x="32" y="326">a climbing thermal on a long cross-country</text>
+<rect class="out" x="460" y="247" width="240" height="73" rx="6"/>
+<text class="b" x="472" y="269">Crewed</text>
+<text class="s" x="472" y="288">left out, counted on the</text>
+<text class="s" x="472" y="307">data-quality page</text>
+<path class="ln" marker-end="url(#a)" d="M390 265H458"/><text class="s" x="402" y="259">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 339V365"/>
+<text class="s" x="70" y="357">no</text>
+<rect class="q" x="20" y="367" width="370" height="54" rx="6"/>
+<text class="b" x="32" y="389">Is it declared unmanned elsewhere?</text>
+<text class="s" x="32" y="408">ADS-B emitter category, or type in the database</text>
+<rect class="keep" x="460" y="367" width="240" height="35" rx="6"/>
+<text class="b" x="472" y="389">Confirmed drone</text>
+<path class="ln" marker-end="url(#a)" d="M390 385H458"/><text class="s" x="402" y="379">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 421V447"/>
+<text class="s" x="70" y="439">no</text>
+<rect class="q" x="20" y="449" width="370" height="35" rx="6"/>
+<text class="b" x="32" y="471">Uncertain drone: how did it fly that day?</text>
+<path class="ln" marker-end="url(#a)" d="M60 484V510"/>
+<rect class="q" x="20" y="512" width="370" height="54" rx="6"/>
+<text class="b" x="32" y="534">1. Does the address carry other aircraft</text>
+<text class="b" x="32" y="553">far away?</text>
+<rect class="out" x="460" y="512" width="240" height="54" rx="6"/>
+<text class="b" x="472" y="534">Shared address</text>
+<text class="s" x="472" y="553">set aside, in its own class</text>
+<path class="ln" marker-end="url(#a)" d="M390 530H458"/><text class="s" x="402" y="524">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 566V592"/>
+<text class="s" x="70" y="584">no</text>
+<rect class="q" x="20" y="594" width="370" height="35" rx="6"/>
+<text class="b" x="32" y="616">2. Did it never rise above 30 m?</text>
+<rect class="keep" x="460" y="594" width="240" height="35" rx="6"/>
+<text class="b" x="472" y="616">Not judged</text>
+<path class="ln" marker-end="url(#a)" d="M390 612H458"/><text class="s" x="402" y="606">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 629V655"/>
+<text class="s" x="70" y="647">no</text>
+<rect class="q" x="20" y="657" width="370" height="73" rx="6"/>
+<text class="b" x="32" y="679">3. Did it fly like a light aircraft?</text>
+<text class="s" x="32" y="698">fast or high from an aerodrome; high for minutes;</text>
+<text class="s" x="32" y="717">or fast and well above the ground</text>
+<rect class="keep" x="460" y="657" width="240" height="35" rx="6"/>
+<text class="b" x="472" y="679">Probably crewed</text>
+<path class="ln" marker-end="url(#a)" d="M390 675H458"/><text class="s" x="402" y="669">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 730V756"/>
+<text class="s" x="70" y="748">no</text>
+<rect class="q" x="20" y="758" width="370" height="54" rx="6"/>
+<text class="b" x="32" y="780">4. Did it stay low, not fast, and hover</text>
+<text class="b" x="32" y="799">or take off vertically?</text>
+<rect class="keep" x="460" y="758" width="240" height="35" rx="6"/>
+<text class="b" x="472" y="780">Probably a multirotor</text>
+<path class="ln" marker-end="url(#a)" d="M390 776H458"/><text class="s" x="402" y="770">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 812V838"/>
+<text class="s" x="70" y="830">no</text>
+<rect class="q" x="20" y="840" width="370" height="54" rx="6"/>
+<text class="b" x="32" y="862">5. Did it stay low and near its start,</text>
+<text class="b" x="32" y="881">at the speed of a small aeroplane?</text>
+<rect class="keep" x="460" y="840" width="240" height="35" rx="6"/>
+<text class="b" x="472" y="862">Probably a fixed-wing drone</text>
+<path class="ln" marker-end="url(#a)" d="M390 858H458"/><text class="s" x="402" y="852">yes</text>
+<path class="ln" marker-end="url(#a)" d="M60 894V920"/>
+<text class="s" x="70" y="912">no</text>
+<rect class="keep" x="20" y="922" width="370" height="35" rx="6"/>
+<text class="b" x="32" y="944">6. Stays uncertain</text>
+<rect class="keep" x="20" y="981" width="16" height="16" rx="3"/><text class="s" x="43" y="994">in the drone figures, each class apart</text>
+<rect class="out" x="331" y="981" width="16" height="16" rx="3"/><text class="s" x="354" y="994">set aside</text>
+</svg>

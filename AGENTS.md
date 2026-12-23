@@ -2,6 +2,8 @@
 
 Read README.md and METHOD.md first. A change to what is measured is a change to METHOD.md, committed on its own with its reason.
 
+The figures in `img/` that METHOD.md shows (`packet-path.svg`, `segment-error.svg`, `drone-classes.svg`) restate rules of the text: a change to a rule or to the order of the tests updates its figure in the same commit. They are plain SVG files, edited by hand. The site cannot draw Mermaid and loads no image from elsewhere, so `/method` embeds them in the text it serves; a new figure goes in `img/` as SVG and is linked as `![description](img/name.svg)`.
+
 ## Project Overview
 
 The backend of the Electronic Conspicuity Monitor (https://conspicuity.eu/). A Flask application that reads the Open Glider Network (OGN) APRS feed, serves a live map of every source, and measures how well each conspicuity system keeps light aircraft visible (`sources.py`).

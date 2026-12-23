@@ -9,6 +9,13 @@ development history of version 1 was not published.
 
 ## 1. The data
 
+The figure follows one packet through the rules of this section, in the order
+the live measures apply them. It is a summary: the text below holds the full
+rules, their dates and their exceptions, and it prevails where the two differ.
+The nightly measures (section 10) add checks that need the whole day.
+
+![Checks a packet passes before its airborne time is measured: feed window, timed position of an aircraft, owner's consent, ADS-B, possible speed and altitude, age of the fix, session length, possible distance, airborne speed. Each check names what happens to a packet that fails it.](img/packet-path.svg)
+
 **Source.** The public APRS feed of the Open Glider Network (OGN), which
 carries what its volunteer ground receivers hear by radio and what apps and
 platforms forward to it over the internet.
@@ -420,6 +427,11 @@ more than D away**, summed over the segments of a group (source, channel,
 aircraft category, height band, cell). For an aircraft circling in a thermal
 the true error oscillates rather than grows, so this overstates the gap a
 little; the choice is deliberately the cautious one.
+
+The figure shows one segment of a glider at 120 km/h whose next packet arrives
+after 60 seconds.
+
+![The error grows in a straight line from 0 to 2 km over 60 seconds: the position is up to date for 9 s, approximate for 21 s and lost for 30 s.](img/segment-error.svg)
 
 **Time without signal, for comparing channels (from 5 October 2026).** The
 distance measure above mixes three things: the coverage of the channel, how
@@ -1009,7 +1021,13 @@ flying time by hour (PATTERNS.md, section 1)
 under its usual category. (The first version of this test, the same day,
 required category 13 in at least half of the address's packets over all
 its systems.) Each address that
-does declare a drone is classed once the whole day is in:
+does declare a drone is classed once the whole day is in. The figure gives
+the order of the tests, from the declarations to how an uncertain drone flew;
+the first that matches decides, and the text below holds the exact rules and
+prevails where the two differ.
+
+![Order of the tests: Remote ID confirms a drone; without a majority of category 13 the address is stray; crewed evidence takes it out; an unmanned declaration elsewhere confirms it; the rest is uncertain and is sorted by how it flew into shared address, not judged, probably crewed, probably a multirotor, probably a fixed-wing drone, or still uncertain.](img/drone-classes.svg)
+
 
 - **Crewed** when its ADS-B packets carry the emitter category of a crewed
   aircraft (A1 to A7, B1 to B4), or when the database gives it a crewed type

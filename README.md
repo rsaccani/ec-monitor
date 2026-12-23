@@ -276,7 +276,7 @@ become `parent.child` columns), for whoever wants to redo the sums in a spreadsh
 
 ### `/conspicuity-monitor/api/method`
 **Method:** GET
-**Description:** `METHOD.md` and the history of its commits, read from the deployed checkout (`text`, `commits` with sha, date, title and body, `deployed` commit). Used by the method page, which cannot fetch GitHub itself because the site's Content-Security-Policy limits connections to its own origin. Cached for 10 minutes.
+**Description:** `METHOD.md` and the history of its commits, read from the deployed checkout (`text`, `commits` with sha, date, title and body, `deployed` commit). The figures of `img/` are embedded in `text` as data URIs. Used by the method page, which cannot fetch GitHub itself because the site's Content-Security-Policy limits connections to its own origin. Cached for 10 minutes.
 
 ### `/device-map`
 **Method:** GET

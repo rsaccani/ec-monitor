@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 494" width="720" height="494" role="img" aria-labelledby="t d">
+<title id="t">The error within one segment</title>
+<desc id="d">For a glider at 120 km/h and a 60-second gap the error grows from 0 to 2 km: 9 s up to date, 21 s approximate, 30 s lost.</desc>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;fill:#14212b}
+.bg{fill:#fbfcfa}.b{font-weight:600}.s{font-size:13px;fill:#4c5b66}.q{fill:#ffffff;stroke:#5d6d79}
+.out{fill:#eceeed;stroke:#9aa5ad}.keep{fill:#d9efe2;stroke:#2f8558}.ln{stroke:#5d6d79;fill:none;stroke-width:1.5}.hd{fill:#5d6d79}
+.ok{fill:#d9efe2}.mid{fill:#fbe7b8}.lost{fill:#f5cdc4}.err{stroke:#14212b;stroke-width:2.5;fill:none}.th{stroke:#5d6d79;stroke-dasharray:5 4}
+@media (prefers-color-scheme:dark){
+text{fill:#e4ebe9}.bg{fill:#121b22}.s{fill:#a9b6bd}.q{fill:#1b2730;stroke:#8395a0}.out{fill:#2a353d;stroke:#6b7a84}
+.keep{fill:#1d4432;stroke:#5fbf8c}.ln{stroke:#8395a0}.hd{fill:#8395a0}.ok{fill:#1d4432}.mid{fill:#5a4713}.lost{fill:#642e24}.err{stroke:#e4ebe9}.th{stroke:#8395a0}}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="bg" width="720" height="494" rx="8"/>
+<path class="ok" d="M110 330V330L191 289.5V330z"/>
+<rect class="ok" x="110" y="352" width="81" height="46"/>
+<text class="b" text-anchor="middle" x="150.5" y="371" style="font-size:13px">up to date</text><text class="s" text-anchor="middle" x="150.5" y="390">9 s</text>
+<path class="mid" d="M191 330V289.5L380 195V330z"/>
+<rect class="mid" x="191" y="352" width="189" height="46"/>
+<text class="b" text-anchor="middle" x="285.5" y="371" style="font-size:15px">approximate</text><text class="s" text-anchor="middle" x="285.5" y="390">21 s</text>
+<path class="lost" d="M380 330V195L650 60V330z"/>
+<rect class="lost" x="380" y="352" width="270" height="46"/>
+<text class="b" text-anchor="middle" x="515" y="371" style="font-size:15px">lost</text><text class="s" text-anchor="middle" x="515" y="390">30 s</text>
+<path class="th" d="M110 289.5H650"/><text class="s" text-anchor="end" x="102" y="294.5">300 m</text>
+<path class="th" d="M110 195H650"/><text class="s" text-anchor="end" x="102" y="200">1 km</text>
+<path class="ln" d="M110 45V330H650"/>
+<path class="err" d="M110 330L650 60"/><circle class="hd" cx="110" cy="330" r="5"/><circle class="hd" cx="650" cy="60" r="5"/>
+<text class="s" text-anchor="end" x="102" y="335">0</text>
+<text class="b" text-anchor="end" x="636" y="52">E = 2 km when the next packet arrives</text>
+<text class="s" x="20" y="28">Distance between the position shown and the aircraft</text>
+<text class="s" x="110" y="420">last packet</text><text class="s" text-anchor="end" x="650" y="420">next packet, T = 60 s later</text>
+<text x="110" y="452">Time beyond 300 m: 60 × (1 − 300/2,000) = 51 s</text><text x="110" y="474">Time beyond 1 km: 60 × (1 − 1,000/2,000) = 30 s</text>
+</svg>

@@ -19,6 +19,7 @@ import requests
 import io
 from io import StringIO
 import atexit
+import base64
 from dotenv import load_dotenv
 import os
 import shutil
@@ -1334,6 +1335,20 @@ def get_snapshot():
 
 
 _method_cache = (0, None)
+_method_figure = re.compile(r"(!\[[^\]]*\]\()(img/[\w-]+\.svg)(\))")
+
+
+def embed_figures(text, here):
+    """METHOD.md's figures as data URIs: the site's pages load images only from
+    their own origin, where the files of this checkout are not served."""
+    def embed(m):
+        try:
+            with open(os.path.join(here, m.group(2)), "rb") as f:
+                return m.group(1) + "data:image/svg+xml;base64," + base64.b64encode(f.read()).decode() + m.group(3)
+        except OSError as e:
+            main_logger.error(f"Error reading a figure of METHOD.md: {e}")
+            return m.group(0)
+    return _method_figure.sub(embed, text)
 
 
 @app.route(API + "/method")
@@ -1350,7 +1365,7 @@ def get_method():
     here = os.path.dirname(os.path.abspath(__file__))
     try:
         with open(os.path.join(here, "METHOD.md"), encoding="utf-8") as f:
-            text = f.read()
+            text = embed_figures(f.read(), here)
         # Version 1 is the commit tagged method-v1; the page lists only what
         # changed after it (the drafting of day one stays in the repository).
         v1 = subprocess.run(["git", "-C", here, "rev-list", "-n", "1", "method-v1"],
