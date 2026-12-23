@@ -648,6 +648,13 @@ the interval at which a phone app sends. The straight line drawn beside them
 is scored on the same fixes at each gap (from 17 October 2026; before that
 it was scored on every circling fix, a larger and different sample).
 
+The figure is a worked example of the geometry, with no measured data: a
+paraglider in a steady turn of 24 seconds a circle, predicted 10 seconds
+ahead. With 16 seconds between the two fixes it has turned 240 degrees to the
+right, which the two courses alone show as 120 degrees to the left.
+
+![Four predictions from the same point of a turn. With 4 seconds between fixes the derived arc and the transmitted one both follow the circle, the straight line ends 108 m away and the last point 74 m. With 16 seconds the derived arc turns the wrong way and ends 139 m away, while the transmitted one still follows the circle.](img/turn-prediction.svg)
+
 ## 7. How an installation shields the signal
 
 An aircraft circling in a thermal turns through a full circle every 20 to 30
@@ -656,6 +663,8 @@ equally often. If the installation radiated equally well all round, the
 packets received would be spread evenly over the angle between the
 aircraft's heading and the direction of the receiver; where a body or an
 airframe shields the antenna, they go missing.
+
+![Left: an aircraft seen from above at four points of one turn, showing the station its nose, left wing, tail and right wing. Right: the twelve sectors of 30 degrees around the aircraft, the first centred on the nose, with an invented shadow in the three sectors around the tail.](img/shielding.svg)
 
 For every radio packet received while circling from an aircraft in flight
 (at the ground speed of the airborne rule for its kind, from 17:45 UTC on
@@ -1871,6 +1880,10 @@ pairs that received, by distance:
 | Paraglider or hang glider, FANET | .74 | .86 | .68 | .42 | .38 | .33 | .20 | .12 | .07 | .03 |
 | Glider, FLARM | .96 | .89 | .70 | .52 | .40 | .28 | .18 | .11 | .06 | .02 |
 | Powered, FLARM | .95 | .84 | .69 | .55 | .43 | .31 | .22 | .14 | .07 | .03 |
+
+The same figures as curves, each point at the middle of its band:
+
+![Four curves falling with distance: about nine minutes in ten within 5 km for FLARM, about half at 15 km, a quarter or less beyond 30 km, and under one in ten beyond 50 km. FANET starts lower, at 74% within 2 km.](img/reception-distance.svg)
 
 The intervals, from resampling whole days, are within about .02 for gliders
 and powered aircraft and wider for free flight (.88 to .97 for FLARM at 0-2

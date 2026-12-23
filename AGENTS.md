@@ -2,7 +2,7 @@
 
 Read README.md and METHOD.md first. A change to what is measured is a change to METHOD.md, committed on its own with its reason.
 
-The figures in `img/` that METHOD.md shows (`packet-path.svg`, `segment-error.svg`, `drone-classes.svg`) restate rules of the text: a change to a rule or to the order of the tests updates its figure in the same commit. They are plain SVG files, edited by hand. The site cannot draw Mermaid and loads no image from elsewhere, so `/method` embeds them in the text it serves; a new figure goes in `img/` as SVG and is linked as `![description](img/name.svg)`.
+The figures in `img/` that METHOD.md shows (`packet-path.svg`, `segment-error.svg`, `turn-prediction.svg`, `shielding.svg`, `drone-classes.svg`, `reception-distance.svg`) restate rules or tables of the text: a change to a rule, to the order of the tests or to the table of section 10.9 updates its figure in the same commit. They are plain SVG files, edited by hand. The site cannot draw Mermaid and loads no image from elsewhere, so `/method` embeds them in the text it serves; a new figure goes in `img/` as SVG and is linked as `![description](img/name.svg)`.
 
 ## Project Overview
 

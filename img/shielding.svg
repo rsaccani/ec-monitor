@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 394" width="720" height="394" role="img" aria-labelledby="t d">
+<title id="t">How circling shows the shadow of an installation</title>
+<desc id="d">An aircraft circling shows every side to a station on the ground; packets are counted by the angle between its heading and the station, in twelve sectors centred on the nose.</desc>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;fill:#14212b}
+.bg{fill:#fbfcfa}.b{font-weight:600}.s{font-size:13px;fill:#4c5b66}.q{fill:#ffffff;stroke:#5d6d79}
+.out{fill:#eceeed;stroke:#9aa5ad}.keep{fill:#d9efe2;stroke:#2f8558}.ln{stroke:#5d6d79;fill:none;stroke-width:1.5}.hd{fill:#5d6d79}
+.ok{fill:#d9efe2}.mid{fill:#fbe7b8}.lost{fill:#f5cdc4}.err{stroke:#14212b;stroke-width:2.5;fill:none}.th{stroke:#5d6d79;stroke-dasharray:5 4}
+.c0{stroke:#257de0;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d0{fill:#257de0}.c1{stroke:#f47230;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d1{fill:#f47230}.c2{stroke:#00b894;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d2{fill:#00b894}.c3{stroke:#f2a600;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d3{fill:#f2a600}.r{stroke:#fbfcfa;stroke-width:2}.gr{stroke:#dfe4e1;stroke-width:1}.tr{stroke:#9aa5ad;fill:none;stroke-width:1.5}.dash{stroke-dasharray:5 4}
+@media (prefers-color-scheme:dark){
+text{fill:#e4ebe9}.bg{fill:#121b22}.s{fill:#a9b6bd}.q{fill:#1b2730;stroke:#8395a0}.out{fill:#2a353d;stroke:#6b7a84}
+.keep{fill:#1d4432;stroke:#5fbf8c}.ln{stroke:#8395a0}.hd{fill:#8395a0}.ok{fill:#1d4432}.mid{fill:#5a4713}.lost{fill:#642e24}.err{stroke:#e4ebe9}.th{stroke:#8395a0}.c0{stroke:#338ced}.d0{fill:#338ced}.c1{stroke:#e76624}.d1{fill:#e76624}.c2{stroke:#00a888}.d2{fill:#00a888}.c3{stroke:#d28e05}.d3{fill:#d28e05}.r{stroke:#121b22}.gr{stroke:#2a353d}.tr{stroke:#6b7a84}}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="bg" width="720" height="394" rx="8"/>
+<text class="s" x="20" y="28" text-anchor="start">Seen from above</text>
+<text class="b" x="20" y="50" text-anchor="start">One turn in a thermal</text>
+<text class="b" x="400" y="50" text-anchor="start">The angle, in twelve sectors</text>
+<circle class="tr dash" cx="130" cy="205" r="70"/>
+<path class="tr" d="M130.0 135.0L322 205"/>
+<path class="hd" transform="translate(130.0 135.0) rotate(90) scale(1)" d="M0 -15L10 11L0 5L-10 11z"/>
+<text class="s" x="130" y="113" text-anchor="middle">nose</text>
+<path class="tr" d="M200.0 205.0L322 205"/>
+<path class="hd" transform="translate(200.0 205.0) rotate(180) scale(1)" d="M0 -15L10 11L0 5L-10 11z"/>
+<text class="s" x="186" y="196" text-anchor="end">left wing</text>
+<path class="tr" d="M130.0 275.0L322 205"/>
+<path class="hd" transform="translate(130.0 275.0) rotate(270) scale(1)" d="M0 -15L10 11L0 5L-10 11z"/>
+<text class="s" x="130" y="305" text-anchor="middle">tail</text>
+<path class="tr" d="M60.0 205.0L322 205"/>
+<path class="hd" transform="translate(60.0 205.0) rotate(0) scale(1)" d="M0 -15L10 11L0 5L-10 11z"/>
+<text class="s" x="74" y="225" text-anchor="start">right wing</text>
+<path class="hd" d="M321 219L330 193L339 219z"/>
+<text class="s" x="330" y="237" text-anchor="middle">station</text>
+<text class="s" x="20" y="340" text-anchor="start">Each arrow is the same aircraft a quarter of a</text>
+<text class="s" x="20" y="358" text-anchor="start">turn later, with the side the station sees.</text>
+<text class="s" x="20" y="376" text-anchor="start">In a full turn it sees every side equally often.</text>
+<path class="ok r" d="M540 205L512.8 103.6A105 105 0 0 1 567.2 103.6z"/>
+<path class="ok r" d="M540 205L567.2 103.6A105 105 0 0 1 614.2 130.8z"/>
+<path class="ok r" d="M540 205L614.2 130.8A105 105 0 0 1 641.4 177.8z"/>
+<path class="ok r" d="M540 205L641.4 177.8A105 105 0 0 1 641.4 232.2z"/>
+<path class="ok r" d="M540 205L641.4 232.2A105 105 0 0 1 614.2 279.2z"/>
+<path class="lost r" d="M540 205L614.2 279.2A105 105 0 0 1 567.2 306.4z"/>
+<path class="lost r" d="M540 205L567.2 306.4A105 105 0 0 1 512.8 306.4z"/>
+<path class="lost r" d="M540 205L512.8 306.4A105 105 0 0 1 465.8 279.2z"/>
+<path class="ok r" d="M540 205L465.8 279.2A105 105 0 0 1 438.6 232.2z"/>
+<path class="ok r" d="M540 205L438.6 232.2A105 105 0 0 1 438.6 177.8z"/>
+<path class="ok r" d="M540 205L438.6 177.8A105 105 0 0 1 465.8 130.8z"/>
+<path class="ok r" d="M540 205L465.8 130.8A105 105 0 0 1 512.8 103.6z"/>
+<path class="hd" transform="translate(540.0 205.0) rotate(0) scale(1.5)" d="M0 -15L10 11L0 5L-10 11z"/>
+<text class="s" x="540" y="90" text-anchor="middle">nose</text>
+<text class="s" x="540" y="330" text-anchor="middle">tail</text>
+<text class="s" x="427" y="210" text-anchor="end">left</text>
+<text class="s" x="653" y="210" text-anchor="start">right</text>
+<text class="s" x="400" y="358" text-anchor="start">Fewer packets from these sectors than from the</text>
+<text class="s" x="400" y="376" text-anchor="start">others are the shadow (an invented example).</text>
+<rect class="lost" x="378" y="346" width="14" height="14" rx="3"/>
+</svg>

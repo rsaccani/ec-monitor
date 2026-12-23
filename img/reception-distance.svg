@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450" width="720" height="450" role="img" aria-labelledby="t d">
+<title id="t">Reception by distance</title>
+<desc id="d">The table of section 10.9 as four curves, each point at the middle of its distance band.</desc>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;fill:#14212b}
+.bg{fill:#fbfcfa}.b{font-weight:600}.s{font-size:13px;fill:#4c5b66}.q{fill:#ffffff;stroke:#5d6d79}
+.out{fill:#eceeed;stroke:#9aa5ad}.keep{fill:#d9efe2;stroke:#2f8558}.ln{stroke:#5d6d79;fill:none;stroke-width:1.5}.hd{fill:#5d6d79}
+.ok{fill:#d9efe2}.mid{fill:#fbe7b8}.lost{fill:#f5cdc4}.err{stroke:#14212b;stroke-width:2.5;fill:none}.th{stroke:#5d6d79;stroke-dasharray:5 4}
+.c0{stroke:#257de0;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d0{fill:#257de0}.c1{stroke:#f47230;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d1{fill:#f47230}.c2{stroke:#00b894;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d2{fill:#00b894}.c3{stroke:#f2a600;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.d3{fill:#f2a600}.r{stroke:#fbfcfa;stroke-width:2}.gr{stroke:#dfe4e1;stroke-width:1}.tr{stroke:#9aa5ad;fill:none;stroke-width:1.5}.dash{stroke-dasharray:5 4}
+@media (prefers-color-scheme:dark){
+text{fill:#e4ebe9}.bg{fill:#121b22}.s{fill:#a9b6bd}.q{fill:#1b2730;stroke:#8395a0}.out{fill:#2a353d;stroke:#6b7a84}
+.keep{fill:#1d4432;stroke:#5fbf8c}.ln{stroke:#8395a0}.hd{fill:#8395a0}.ok{fill:#1d4432}.mid{fill:#5a4713}.lost{fill:#642e24}.err{stroke:#e4ebe9}.th{stroke:#8395a0}.c0{stroke:#338ced}.d0{fill:#338ced}.c1{stroke:#e76624}.d1{fill:#e76624}.c2{stroke:#00a888}.d2{fill:#00a888}.c3{stroke:#d28e05}.d3{fill:#d28e05}.r{stroke:#121b22}.gr{stroke:#2a353d}.tr{stroke:#6b7a84}}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="hd" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="bg" width="720" height="450" rx="8"/>
+<text class="s" x="20" y="28" text-anchor="start">Share of the minutes in which a station in line of sight received the aircraft</text>
+<path class="c0" d="M20 50h28"/>
+<circle cx="34.0" cy="50.0" r="5" class="d0 r"/>
+<text class="s" x="58" y="55" text-anchor="start">Paraglider or hang glider, FLARM</text>
+<path class="c1" d="M360 50h28"/>
+<rect x="369.0" y="45.0" width="10" height="10" class="d1 r"/>
+<text class="s" x="398" y="55" text-anchor="start">Paraglider or hang glider, FANET</text>
+<path class="c2" d="M20 70h28"/>
+<path d="M34.0 64.0l6 10h-12z" class="d2 r"/>
+<text class="s" x="58" y="75" text-anchor="start">Glider, FLARM</text>
+<path class="c3" d="M360 70h28"/>
+<path d="M374.0 64.0l6 6l-6 6l-6 -6z" class="d3 r"/>
+<text class="s" x="398" y="75" text-anchor="start">Powered, FLARM</text>
+<path class="ln" d="M70 390H680"/>
+<text class="s" x="62" y="395" text-anchor="end">0%</text>
+<path class="gr" d="M70 315H680"/>
+<text class="s" x="62" y="320" text-anchor="end">25%</text>
+<path class="gr" d="M70 240H680"/>
+<text class="s" x="62" y="245" text-anchor="end">50%</text>
+<path class="gr" d="M70 165H680"/>
+<text class="s" x="62" y="170" text-anchor="end">75%</text>
+<path class="gr" d="M70 90H680"/>
+<text class="s" x="62" y="95" text-anchor="end">100%</text>
+<text class="s" x="70" y="410" text-anchor="middle">0</text>
+<text class="s" x="131" y="410" text-anchor="middle">10</text>
+<text class="s" x="192" y="410" text-anchor="middle">20</text>
+<text class="s" x="253" y="410" text-anchor="middle">30</text>
+<text class="s" x="314" y="410" text-anchor="middle">40</text>
+<text class="s" x="375" y="410" text-anchor="middle">50</text>
+<text class="s" x="436" y="410" text-anchor="middle">60</text>
+<text class="s" x="497" y="410" text-anchor="middle">70</text>
+<text class="s" x="558" y="410" text-anchor="middle">80</text>
+<text class="s" x="619" y="410" text-anchor="middle">90</text>
+<text class="s" x="680" y="410" text-anchor="middle">100</text>
+<text class="s" x="375" y="432" text-anchor="middle">distance from the station, km</text>
+<path class="c3" d="M76.1 105.0L91.3 138.0L115.8 183.0L146.2 225.0L176.8 261.0L222.5 297.0L283.5 324.0L344.5 348.0L451.2 369.0L603.8 381.0"/>
+<path d="M76.1 100.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M91.3 133.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M115.8 178.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M146.2 220.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M176.8 256.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M222.5 292.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M283.5 319.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M344.5 343.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M451.2 364.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path d="M603.8 376.0l5 5l-5 5l-5 -5z" class="d3 r"/>
+<path class="c2" d="M76.1 102.0L91.3 123.0L115.8 180.0L146.2 234.0L176.8 270.0L222.5 306.0L283.5 336.0L344.5 357.0L451.2 372.0L603.8 384.0"/>
+<path d="M76.1 97.0l5 8h-10z" class="d2 r"/>
+<path d="M91.3 118.0l5 8h-10z" class="d2 r"/>
+<path d="M115.8 175.0l5 8h-10z" class="d2 r"/>
+<path d="M146.2 229.0l5 8h-10z" class="d2 r"/>
+<path d="M176.8 265.0l5 8h-10z" class="d2 r"/>
+<path d="M222.5 301.0l5 8h-10z" class="d2 r"/>
+<path d="M283.5 331.0l5 8h-10z" class="d2 r"/>
+<path d="M344.5 352.0l5 8h-10z" class="d2 r"/>
+<path d="M451.2 367.0l5 8h-10z" class="d2 r"/>
+<path d="M603.8 379.0l5 8h-10z" class="d2 r"/>
+<path class="c1" d="M76.1 168.0L91.3 132.0L115.8 186.0L146.2 264.0L176.8 276.0L222.5 291.0L283.5 330.0L344.5 354.0L451.2 369.0L603.8 381.0"/>
+<rect x="72.1" y="164.0" width="8" height="8" class="d1 r"/>
+<rect x="87.3" y="128.0" width="8" height="8" class="d1 r"/>
+<rect x="111.8" y="182.0" width="8" height="8" class="d1 r"/>
+<rect x="142.2" y="260.0" width="8" height="8" class="d1 r"/>
+<rect x="172.8" y="272.0" width="8" height="8" class="d1 r"/>
+<rect x="218.5" y="287.0" width="8" height="8" class="d1 r"/>
+<rect x="279.5" y="326.0" width="8" height="8" class="d1 r"/>
+<rect x="340.5" y="350.0" width="8" height="8" class="d1 r"/>
+<rect x="447.2" y="365.0" width="8" height="8" class="d1 r"/>
+<rect x="599.8" y="377.0" width="8" height="8" class="d1 r"/>
+<path class="c0" d="M76.1 111.0L91.3 108.0L115.8 159.0L146.2 213.0L176.8 252.0L222.5 255.0L283.5 315.0L344.5 351.0L451.2 369.0L603.8 381.0"/>
+<circle cx="76.1" cy="111.0" r="4" class="d0 r"/>
+<circle cx="91.3" cy="108.0" r="4" class="d0 r"/>
+<circle cx="115.8" cy="159.0" r="4" class="d0 r"/>
+<circle cx="146.2" cy="213.0" r="4" class="d0 r"/>
+<circle cx="176.8" cy="252.0" r="4" class="d0 r"/>
+<circle cx="222.5" cy="255.0" r="4" class="d0 r"/>
+<circle cx="283.5" cy="315.0" r="4" class="d0 r"/>
+<circle cx="344.5" cy="351.0" r="4" class="d0 r"/>
+<circle cx="451.2" cy="369.0" r="4" class="d0 r"/>
+<circle cx="603.8" cy="381.0" r="4" class="d0 r"/>
+</svg>
