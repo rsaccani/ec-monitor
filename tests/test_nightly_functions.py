@@ -3,6 +3,7 @@ import calendar
 import datetime
 import random
 import subprocess
+import types
 
 import pytest
 
@@ -303,3 +304,21 @@ def test_height_above_ground_keeps_the_sign_and_counts():
         assert sources.AGL_BELOW[expected_bin] == before[expected_bin] + 1
         before[expected_bin] += 1
     assert sources.AGL_BELOW == before
+
+
+@pytest.mark.parametrize("ddb,emitters,expected", [
+    (None, set(), nightly.CREWED_CLIMB),
+    (6, set(), nightly.CREWED_CLIMB),                       # "other": paragliders and unknown types
+    (nightly.DDB_DRONE, set(), nightly.CONFIRMED),          # the owner says drone: the climb does not count
+    (nightly.DDB_DRONE, {"A1"}, nightly.CREWED_ADSB),
+    (1, set(), nightly.CREWED_DDB),
+])
+def test_evidence_climb_on_a_cross_country(ddb, emitters, expected):
+    thermal = [None] * 10
+    thermal[1], thermal[9] = 1000, nightly.CLIMB_M + 50
+    day = types.SimpleNamespace(
+        _evidence=None, d0=0, d1=86400, declared={"ABC123": {"FLARM"}}, major13={"ABC123"},
+        circles={("ABC123", "OGFLR"): types.SimpleNamespace(thermals=[thermal])},
+        emitters={"ABC123": emitters}, ddb_types={} if ddb is None else {"ABC123": ddb},
+        drone_extent={"ABC123": nightly.CLIMB_EXTENT_M + 1})
+    assert nightly.Nightly.evidence(day) == {"ABC123": expected}

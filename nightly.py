@@ -3965,8 +3965,8 @@ class Nightly:
         is 13 on none of its systems is stray; then crewed evidence: an ADS-B
         emitter category of a crewed aircraft, a crewed type in the device
         database together with at least one thermal flown that day (PATTERNS.md 2),
-        or a thermal that gains CLIMB_M on a day covering more than
-        CLIMB_EXTENT_M, since a drone turns but does not climb in circles
+        or, unless the database says drone, a thermal that gains CLIMB_M on a
+        day covering more than CLIMB_EXTENT_M, since a drone turns but does not climb in circles
         across a cross-country. Then a drone is confirmed by the UAV emitter
         category or by the database's drone type; anything else, including
         conflicts the flight does not settle, is uncertain.
@@ -4003,7 +4003,7 @@ class Nightly:
                 out[address] = CREWED_ADSB
             elif ddb in DDB_CREWED and thermals[address]:
                 out[address] = CREWED_DDB
-            elif address in climbs and self.drone_extent.get(address, 0) > CLIMB_EXTENT_M:
+            elif ddb != DDB_DRONE and address in climbs and self.drone_extent.get(address, 0) > CLIMB_EXTENT_M:
                 out[address] = CREWED_CLIMB
             elif UAV_EMITTER in emitted or ddb == DDB_DRONE:
                 out[address] = CONFIRMED
