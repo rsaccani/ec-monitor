@@ -900,11 +900,18 @@ WAVE_QUIET = 1800                             # one wave climb per glider per ha
 WAVE_RELIEF_M = 1000        # highest minus lowest ground within 5 km (Nightly.relief): a ridge to set a wave off
 WAVE_WIND_KMH = 20          # model wind at the climb's altitude and hour; about 11 kt, a cautious floor
 # The wind comes from the Open-Meteo historical forecast API (CC BY 4.0; README),
-# one request per night for all candidates, at points rounded to 0.1 degree and
-# interpolated in height between pressure levels.
+# asked once a night for all candidates, at points rounded to 0.1 degree and
+# interpolated in height between pressure levels. The points go in small groups,
+# each asked again on its own: from the middle of November 2026 the service took
+# up to a minute or more over 20 points, a timeout or a cut reply threw the whole
+# request away, and 5 days of December were left without wave. A group of 5 took
+# 4 to 14 s. The waits grow, so that a slow quarter of an hour is outlasted, and
+# the budget keeps the nightly clear of the jobs that follow it.
 WAVE_WX_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 WAVE_WX_LEVELS = (900, 850, 800, 750, 700, 650, 600, 550, 500, 450, 400)   # hPa, about 1 to 7 km
-WAVE_WX_TIMEOUT, WAVE_WX_RETRY_S = 60, 15
+WAVE_WX_POINTS, WAVE_WX_TIMEOUT = 5, 60      # points per request; seconds without a byte
+WAVE_WX_RETRY_S = (15, 30, 60, 120, 240)     # wait before each new round over the groups still missing
+WAVE_WX_BUDGET_S = 900                       # no request starts later than this after the first
 # A wave climb is filed at the midpoint of the climb, in cells of a quarter of a
 # degree (sources.THERMAL_CELLS_PER_DEG), from 8 October 2026; 1 degree and the
 # start of the climb before. A 1-degree cell named the place by its largest
@@ -3408,26 +3415,11 @@ class Nightly:
 
     def wave_wind(self, climbs):
         """Model wind speed (km/h) at each climb's midpoint, altitude and hour, from
-        one Open-Meteo request; retried once."""
+        Open-Meteo (wave_wind_grid). Raises if any point is still missing at the end."""
         pts = sorted({(round(w[2], 1), round(w[3], 1)) for w in climbs})
         hourly = ",".join(f"{v}_{p}hPa" for p in WAVE_WX_LEVELS for v in ("wind_speed", "wind_direction",
                                                                              "geopotential_height"))
-        url = (f"{WAVE_WX_URL}?latitude={','.join(str(p[0]) for p in pts)}"
-               f"&longitude={','.join(str(p[1]) for p in pts)}&start_date={self.day}&end_date={self.day}"
-               f"&hourly={hourly}&wind_speed_unit=kmh&timezone=GMT")
-        for attempt in (1, 2):
-            try:
-                with urllib.request.urlopen(url, timeout=WAVE_WX_TIMEOUT) as r:
-                    data = json.load(r)
-                break
-            except Exception as e:
-                if attempt == 2:
-                    raise
-                logger.warning(f"Wave: the wind request failed ({type(e).__name__}: {e}); retrying once")
-                time.sleep(WAVE_WX_RETRY_S)
-        if isinstance(data, dict):
-            data = [data]
-        grid = dict(zip(pts, data))
+        grid = self.wave_wind_grid(pts, hourly)
         out = []
         for w in climbs:
             h = grid[(round(w[2], 1), round(w[3], 1))]["hourly"]
@@ -3440,6 +3432,43 @@ class Nightly:
             levels.sort()
             out.append(wind_at(levels, w[4]) if levels else None)
         return out
+
+    def wave_wind_grid(self, pts, hourly):
+        """{point: Open-Meteo's answer for it}, asked WAVE_WX_POINTS points at a time. A
+        group that fails is asked again in the next round, after a longer wait, and the
+        groups already answered are kept; the last error is raised when the rounds or
+        WAVE_WX_BUDGET_S run out."""
+        grid, start = {}, time.monotonic()
+        missing = [pts[i:i + WAVE_WX_POINTS] for i in range(0, len(pts), WAVE_WX_POINTS)]
+        for wait in WAVE_WX_RETRY_S + (None,):
+            failed, error = [], None
+            for group in missing:
+                if time.monotonic() - start > WAVE_WX_BUDGET_S:
+                    failed.append(group)
+                    error = error or TimeoutError(f"not answered within {WAVE_WX_BUDGET_S} s")
+                    continue
+                url = (f"{WAVE_WX_URL}?latitude={','.join(str(p[0]) for p in group)}"
+                       f"&longitude={','.join(str(p[1]) for p in group)}&start_date={self.day}&end_date={self.day}"
+                       f"&hourly={hourly}&wind_speed_unit=kmh&timezone=GMT")
+                try:
+                    with urllib.request.urlopen(url, timeout=WAVE_WX_TIMEOUT) as r:
+                        data = json.load(r)
+                    if isinstance(data, dict):
+                        data = [data]
+                    if len(data) != len(group):
+                        raise ValueError(f"{len(data)} answers for {len(group)} points")
+                    grid.update(zip(group, data))
+                except Exception as e:
+                    failed.append(group)
+                    error = e
+            if not failed:
+                return grid
+            missing = failed
+            if wait is None or time.monotonic() - start + wait > WAVE_WX_BUDGET_S:
+                raise error
+            logger.warning(f"Wave: the wind request failed for {sum(map(len, failed))} of {len(pts)} points "
+                           f"({type(error).__name__}: {error}); retrying in {wait} s")
+            time.sleep(wait)
 
     # --- 2. circling ----------------------------------------------------------------
 

@@ -1,9 +1,12 @@
 """Pure functions of nightly.py and the packed series of check.py."""
 import calendar
 import datetime
+import io
+import json
 import random
 import subprocess
 import types
+import urllib.parse
 
 import pytest
 
@@ -322,3 +325,57 @@ def test_evidence_climb_on_a_cross_country(ddb, emitters, expected):
         emitters={"ABC123": emitters}, ddb_types={} if ddb is None else {"ABC123": ddb},
         drone_extent={"ABC123": nightly.CLIMB_EXTENT_M + 1})
     assert nightly.Nightly.evidence(day) == {"ABC123": expected}
+
+
+def wind_service(monkeypatch, answer):
+    """A stand-in for Open-Meteo and the clock: `answer(points, now)` returns the seconds it
+    takes and whether it fails. Returns the clock, the points of each request and the waits."""
+    clock, asked, waits = [0.0], [], []
+
+    def urlopen(url, timeout):
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        pts = list(zip(map(float, q["latitude"][0].split(",")), map(float, q["longitude"][0].split(","))))
+        asked.append(pts)
+        seconds, fails = answer(pts, clock[0])
+        clock[0] += seconds
+        if fails:
+            raise TimeoutError("The read operation timed out")
+        data = [{"point": p} for p in pts]
+        return io.BytesIO(json.dumps(data[0] if len(data) == 1 else data).encode())
+
+    def sleep(seconds):
+        waits.append(seconds)
+        clock[0] += seconds
+
+    monkeypatch.setattr(nightly.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(nightly.time, "sleep", sleep)
+    monkeypatch.setattr(nightly.time, "monotonic", lambda: clock[0])
+    return clock, asked, waits
+
+
+WIND_DAY = types.SimpleNamespace(day=datetime.date(2026, 12, 23))
+WIND_POINTS = [(45.0 + i / 10, 7.0) for i in range(11)]
+
+
+def test_wave_wind_asks_again_only_the_groups_that_failed(monkeypatch):
+    clock, asked, waits = wind_service(monkeypatch, lambda pts, now: (5, pts[0] == WIND_POINTS[5] and now < 60))
+    grid = nightly.Nightly.wave_wind_grid(WIND_DAY, WIND_POINTS, "x")
+    assert {p: tuple(v["point"]) for p, v in grid.items()} == {p: p for p in WIND_POINTS}   # each point its own answer
+    assert [len(a) for a in asked[:3]] == [5, 5, 1]
+    assert asked[3:] == [WIND_POINTS[5:10]] * 2 and waits == [15, 30]
+
+
+def test_wave_wind_gives_up_when_the_service_is_down(monkeypatch):
+    clock, asked, waits = wind_service(monkeypatch, lambda pts, now: (1, True))
+    with pytest.raises(TimeoutError):
+        nightly.Nightly.wave_wind_grid(WIND_DAY, WIND_POINTS, "x")
+    assert waits == list(nightly.WAVE_WX_RETRY_S)
+
+
+@pytest.mark.parametrize("fails", [True, False])
+def test_wave_wind_keeps_to_its_budget(monkeypatch, fails):
+    points = [(40.0 + i / 10, 7.0) for i in range(100)]
+    clock, asked, waits = wind_service(monkeypatch, lambda pts, now: (nightly.WAVE_WX_TIMEOUT, fails))
+    with pytest.raises(TimeoutError):
+        nightly.Nightly.wave_wind_grid(WIND_DAY, points, "x")
+    assert clock[0] <= nightly.WAVE_WX_BUDGET_S + 2 * nightly.WAVE_WX_TIMEOUT
