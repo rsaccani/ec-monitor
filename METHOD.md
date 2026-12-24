@@ -636,24 +636,64 @@ where both exist. A prediction implying more than 500 km/h is excluded.
 
 **When packets are lost.** A turn rate in the packet matters most when
 packets are lost, as when a pilot's body shields the radio: the receiver then
-holds two positions far apart in time, and over 8 seconds a paraglider in a
-thermal turns a third of a circle, over 16 more than half, so the curvature
-it can derive from them is wrong or ambiguous, while the packet that does get
-through still carries the turn rate. This is measured on the same tracks by
-emulating the loss: for gaps of 2, 4, 8, 16 and 32 seconds, the receiver is
-assumed to have kept only the start and the position that long before it
-(within half a second); the turn rate derived from that pair is compared with
-the one the start carries, at the same instant. A gap of 32 seconds is about
-the interval at which a phone app sends. The straight line drawn beside them
-is scored on the same fixes at each gap (from 17 October 2026; before that
-it was scored on every circling fix, a larger and different sample).
+holds two positions far apart in time. Over 8 seconds a paraglider in a
+thermal turns a third of a circle, over 16 more than half, and past half a
+circle the two courses alone point the wrong way: 240 degrees to the right
+read as 120 to the left. The loss is emulated on the same tracks: for gaps of
+2, 4, 8, 16 and 32 seconds, the receiver is assumed to have kept only the
+start S and the position that long before it (within half a second), and
+these predictions are scored at the same instants:
 
-The figure is a worked example of the geometry, with no measured data: a
-paraglider in a steady turn of 24 seconds a circle, predicted 10 seconds
-ahead. With 16 seconds between the two fixes it has turned 240 degrees to the
-right, which the two courses alone show as 120 degrees to the left.
+- an arc with the turn rate derived from the two courses, the shorter way
+  round (`derived_g*`);
+- an arc with the turn rate derived from the two courses and the two
+  positions (`derived_pos_g*`, from 24 December 2026);
+- an arc with the turn rate S carries (`transmitted_g*`);
+- the straight line, as a reference (`straight_g*`, from 17 October 2026;
+  before that it was scored on every circling fix, a larger and different
+  sample).
 
-![Four predictions from the same point of a turn. With 4 seconds between fixes the derived arc and the transmitted one both follow the circle, the straight line ends 108 m away and the last point 74 m. With 16 seconds the derived arc turns the wrong way and ends 139 m away, while the transmitted one still follows the circle.](img/turn-prediction.svg)
+A gap of 32 seconds is about the interval at which a phone app sends.
+
+**The turn from courses and positions** (from 24 December 2026). The change
+of course between the two fixes gives the turn up to whole circles. Of the
+turns that fit it, up to 30 degrees a second (a circle in 12 seconds), the
+receiver takes the one whose arc, flown backwards from S at S's speed, ends
+nearest to the earlier position. Where no turn is slow enough, it keeps the
+shorter way. Wind moves the earlier position off that arc, and the more so the
+longer the gap, so the choice can still be wrong.
+
+The reason for the addition: until that date the lossy case was judged by the
+courses alone, although every packet carries the position too. Real receivers
+do work that way: of two open-source firmwares read on 24 December 2026, one
+derives the turn of an ADS-L target from the two courses, the shorter way
+round, and the other predicts a straight line once packets are more than 3
+seconds apart. The two derivations answer different questions. Against
+`derived_g*`, the sent turn rate shows what it gives to a receiver that looks
+at the courses alone; against `derived_pos_g*`, what it gives beyond what a
+receiver could work out by using the positions too. The figures published before that
+date for a 16-second gap made only the first comparison, and so overstated the
+second. The answer is now given as a range: without the turn rate, from the error
+of courses and positions to that of the straight line; with it, one figure.
+
+None of the three ways of doing without a turn rate is best in every
+situation. Courses and positions win while circling; the simpler ones suit an
+aircraft that is not circling, which is most of the time. There, 10 seconds
+ahead after a 32-second gap, the mean error in November 2026 was 54 m from the courses alone, 64 m from courses and positions
+and 49 m for the straight line, with medians of 29, 29 and 23 m. The method
+with positions does worse on average because it sometimes picks a full circle
+that was never flown: after 32 seconds a slow enough circle fits the courses
+as well as a straight flight does, and a change of speed or wind can make it
+fit the positions better. Up to 8 seconds the two derivations nearly agree. The
+published comparison is about circling aircraft, where they differ most.
+
+`derived_pos_g*` was also computed back over the raw recordings, from 6 October
+2026; the hours missing from the recordings (part of 19 October) are missing
+from it too.
+
+The figure is a worked example of the geometry, with no measured data.
+
+![Three steps. An aircraft turns right by 240 degrees in 16 seconds while its packets are lost. Two turns fit the headings of the two packets, 240 degrees to the right and 120 to the left; flown backwards from the second packet, only the right turn leads to the first. A receiver using the headings alone guesses left and is 139 m off ten seconds later.](img/turn-prediction.svg)
 
 ## 7. How an installation shields the signal
 

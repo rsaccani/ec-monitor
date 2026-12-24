@@ -1225,6 +1225,7 @@ TURN_RATE_SOURCES = {"OGFLR", "OGNFLR", "OGFLR7", "OGNTRK", "OGNFNT", "OGNVVO"}
 HORIZONS = (5, 10, 20)
 PREDICTORS = ("straight", "derived", "transmitted", "last_point", "derived_paired", "transmitted_paired")
 LOSS_GAPS = (2, 4, 8, 16, 32)                           # emulated packet loss (METHOD.md, "When packets are lost")
+MAX_TURN_DEG_S = 30.0                                   # fastest turn weighed against the positions: a circle in 12 s
 ERROR_BINS = (5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 500)   # metres; last bin "over 500"
 PREDICTION_COLUMNS = tuple(f"b{i}" for i in range(len(ERROR_BINS) + 1)) + ("n", "error_sum")
 PREDICTION_SQL = _upsert("monthly_prediction",
@@ -1247,6 +1248,26 @@ def _arc(lat, lon, course_deg, speed_ms, turn_deg_s, seconds):
     dlat = math.degrees(north / EARTH_R)
     dlon = math.degrees(east / (EARTH_R * math.cos(math.radians(lat))))
     return lat + dlat, lon + dlon
+
+
+def turn_through_position(turn_deg, gap, lat, lon, course, speed_ms, old_lat, old_lon):
+    """Turn rate (deg/s) between two fixes `gap` seconds apart, their positions included.
+
+    Two courses fix the turn only up to whole circles: 120 degrees to the left and 240 to
+    the right end on the same course. Of the turns that fit them, up to MAX_TURN_DEG_S,
+    this takes the one whose arc, flown backwards from the later fix, ends nearest to the
+    earlier one. `turn_deg` is the change of course the shorter way, positive to the right."""
+    best = None
+    circles = int((MAX_TURN_DEG_S * gap + 180) // 360)
+    for k in range(-circles, circles + 1):
+        rate = (turn_deg + 360 * k) / gap
+        if abs(rate) > MAX_TURN_DEG_S:
+            continue
+        blat, blon = _arc(lat, lon, course, speed_ms, rate, -gap)
+        miss = _distance(blat, blon, old_lat, old_lon)
+        if best is None or miss < best[0]:
+            best = (miss, rate)
+    return best[1] if best else turn_deg / gap
 
 
 GRID_SQL = _upsert("monthly_visibility_grid",
@@ -2947,8 +2968,13 @@ class SourceTracker:
                             break
                     if old is None:
                         continue
-                    rate_g = (((scourse - old[3] + 540) % 360) - 180) / (st - old[0])
+                    turn = ((scourse - old[3] + 540) % 360) - 180
+                    rate_g = turn / (st - old[0])
                     preds["derived_g%d" % g] = _arc(slat, slon, scourse, v, rate_g, seconds)
+                    # The same pair with its positions, which tell a right turn from a left one
+                    # when the aircraft has turned more than half a circle (from 24 December 2026).
+                    rate_p = turn_through_position(turn, st - old[0], slat, slon, scourse, v, old[1], old[2])
+                    preds["derived_pos_g%d" % g] = _arc(slat, slon, scourse, v, rate_p, seconds)
                     preds["transmitted_g%d" % g] = preds["transmitted"]
                     # The straight line on the same fixes, so the reference compares like with like.
                     preds["straight_g%d" % g] = preds["straight"]
