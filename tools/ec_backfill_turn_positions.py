@@ -38,7 +38,7 @@ def replay(out, paths):
     mod = versions.load("svc", SOURCES)
     tr = mod.SourceTracker(lambda line: None, lambda: None, lambda s: False)
     wanted = "|".join([base.FEED_BREAK] + [">" + s + "," for s in sorted(mod.TURN_RATE_SOURCES)])
-    n, prune = 0, None
+    n, prune, t = 0, None, 0.0
     until = float(os.getenv("EC_REPLAY_UNTIL", "inf"))
     for path in sorted(paths):
         cat = subprocess.Popen(["zstd", "-dcf", path], stdout=subprocess.PIPE)

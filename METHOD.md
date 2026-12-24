@@ -689,7 +689,11 @@ published comparison is about circling aircraft, where they differ most.
 
 `derived_pos_g*` was also computed back over the raw recordings, from 6 October
 2026; the hours missing from the recordings (part of 19 October) are missing
-from it too.
+from it too. A replay of November gives the circling figures published live to
+within 0.01%. Outside circling it holds 5% fewer predictions, because it forgets
+every midnight which aircraft have already sent a turn rate, and so leaves out
+their straight flight before the first turn of the day; the mean errors of the
+other methods move by less than 1 m.
 
 The figure is a worked example of the geometry, with no measured data.
 
