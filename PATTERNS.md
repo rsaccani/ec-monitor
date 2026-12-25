@@ -543,7 +543,7 @@ lowest point of the terrain model), because a wave needs a ridge to set
 it off. And the **wind at the climb's altitude and hour** must be at least
 **20 km/h** (about 11 knots, a cautious floor: wave soaring usually needs
 more), because without air flowing across the mountains there is no lee
-wave. The wind is a model's: the Open-Meteo historical forecast, fetched
+wave. The wind is a model's: the Open-Meteo forecast for that day, fetched
 once a night for all candidates at points rounded to 0.1 degree and
 interpolated in height between pressure levels from 900 to 400 hPa. On
 6 and 7 October 2026 the climb test alone found 38 climbs. On the 6th the

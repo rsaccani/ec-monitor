@@ -445,10 +445,11 @@ Earth admin-1 states and provinces at 1:10 million (https://www.naturalearthdata
 merged into one shape per country and region and simplified to 0.002 degrees by
 `tools/admin1/build_admin1.py`, which says how regions are grouped; 7,894 rings, 4.8 MB compressed.
 
-Wind for the probable wave of PATTERNS.md section 8: `nightly.py` asks the Open-Meteo historical forecast
-API (https://historical-forecast-api.open-meteo.com/v1/forecast, no key) once a night for the wind and
-geopotential height at pressure levels from 900 to 400 hPa, at the day's candidate wave climbs, rounded to
-0.1 degree. Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under
+Wind for the probable wave of PATTERNS.md section 8: `nightly.py` asks Open-Meteo's forecast API
+(https://api.open-meteo.com/v1/forecast, no key; when it fails or the day is over three months old, the
+historical one, https://historical-forecast-api.open-meteo.com/v1/forecast, with the same values) once a
+night for the wind and geopotential height at pressure levels from 900 to 400 hPa, at the day's candidate
+wave climbs, rounded to 0.1 degree. Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under
 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The wave rule built on it
 is unverified against reports of real wave.
 

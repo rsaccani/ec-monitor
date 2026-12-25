@@ -899,15 +899,22 @@ WAVE_QUIET = 1800                             # one wave climb per glider per ha
 # against any report of real wave.
 WAVE_RELIEF_M = 1000        # highest minus lowest ground within 5 km (Nightly.relief): a ridge to set a wave off
 WAVE_WIND_KMH = 20          # model wind at the climb's altitude and hour; about 11 kt, a cautious floor
-# The wind comes from the Open-Meteo historical forecast API (CC BY 4.0; README),
-# asked once a night for all candidates, at points rounded to 0.1 degree and
-# interpolated in height between pressure levels. The points go in small groups,
+# The wind comes from Open-Meteo (CC BY 4.0; README), asked once a night for all
+# candidates, at points rounded to 0.1 degree and interpolated in height between
+# pressure levels. The points go in small groups,
 # each asked again on its own: from the middle of November 2026 the service took
 # up to a minute or more over 20 points, a timeout or a cut reply threw the whole
 # request away, and 5 days of December were left without wave. A group of 5 took
 # 4 to 14 s. The waits grow, so that a slow quarter of an hour is outlasted, and
 # the budget keeps the nightly clear of the jobs that follow it.
-WAVE_WX_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+# Two services give the same numbers, and the rounds alternate between them. The
+# forecast API comes first: on 25 December 2026 it took 0.2 s for 5 points against
+# 19 and 43 s of the historical one, with all 1,320 wind speeds of 24 December and
+# of 20 December equal, and that night the historical one had answered 429 or
+# nothing for a quarter of an hour. The forecast API goes back about three months and
+# refuses an older day, so a late recompute gets its wind from the historical one.
+WAVE_WX_URLS = ("https://api.open-meteo.com/v1/forecast",
+                "https://historical-forecast-api.open-meteo.com/v1/forecast")
 WAVE_WX_LEVELS = (900, 850, 800, 750, 700, 650, 600, 550, 500, 450, 400)   # hPa, about 1 to 7 km
 WAVE_WX_POINTS, WAVE_WX_TIMEOUT = 5, 60      # points per request; seconds without a byte
 WAVE_WX_RETRY_S = (15, 30, 60, 120, 240)     # wait before each new round over the groups still missing
@@ -3437,17 +3444,18 @@ class Nightly:
         """{point: Open-Meteo's answer for it}, asked WAVE_WX_POINTS points at a time. A
         group that fails is asked again in the next round, after a longer wait, and the
         groups already answered are kept; the last error is raised when the rounds or
-        WAVE_WX_BUDGET_S run out."""
+        WAVE_WX_BUDGET_S run out. Each round asks the other service (WAVE_WX_URLS)."""
         grid, start = {}, time.monotonic()
         missing = [pts[i:i + WAVE_WX_POINTS] for i in range(0, len(pts), WAVE_WX_POINTS)]
-        for wait in WAVE_WX_RETRY_S + (None,):
+        for turn, wait in enumerate(WAVE_WX_RETRY_S + (None,)):
+            service = WAVE_WX_URLS[turn % len(WAVE_WX_URLS)]
             failed, error = [], None
             for group in missing:
                 if time.monotonic() - start > WAVE_WX_BUDGET_S:
                     failed.append(group)
                     error = error or TimeoutError(f"not answered within {WAVE_WX_BUDGET_S} s")
                     continue
-                url = (f"{WAVE_WX_URL}?latitude={','.join(str(p[0]) for p in group)}"
+                url = (f"{service}?latitude={','.join(str(p[0]) for p in group)}"
                        f"&longitude={','.join(str(p[1]) for p in group)}&start_date={self.day}&end_date={self.day}"
                        f"&hourly={hourly}&wind_speed_unit=kmh&timezone=GMT")
                 try:
@@ -3467,7 +3475,7 @@ class Nightly:
             if wait is None or time.monotonic() - start + wait > WAVE_WX_BUDGET_S:
                 raise error
             logger.warning(f"Wave: the wind request failed for {sum(map(len, failed))} of {len(pts)} points "
-                           f"({type(error).__name__}: {error}); retrying in {wait} s")
+                           f"({type(error).__name__}: {error}) at {service.split('/')[2]}; retrying in {wait} s")
             time.sleep(wait)
 
     # --- 2. circling ----------------------------------------------------------------

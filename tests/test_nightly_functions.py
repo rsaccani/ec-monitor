@@ -365,6 +365,24 @@ def test_wave_wind_asks_again_only_the_groups_that_failed(monkeypatch):
     assert asked[3:] == [WIND_POINTS[5:10]] * 2 and waits == [15, 30]
 
 
+@pytest.mark.parametrize("down", [0, 1])
+def test_wave_wind_moves_to_the_other_service(monkeypatch, down):
+    wind_service(monkeypatch, lambda pts, now: (1, False))
+    answer, hosts = nightly.urllib.request.urlopen, []
+
+    def urlopen(url, timeout):
+        hosts.append(url.split("?")[0])
+        if hosts[-1] == nightly.WAVE_WX_URLS[down]:
+            raise TimeoutError("The read operation timed out")
+        return answer(url, timeout)
+
+    monkeypatch.setattr(nightly.urllib.request, "urlopen", urlopen)
+    grid = nightly.Nightly.wave_wind_grid(WIND_DAY, WIND_POINTS, "x")
+    assert set(grid) == set(WIND_POINTS)
+    assert hosts == ([nightly.WAVE_WX_URLS[0]] * 3 + [nightly.WAVE_WX_URLS[1]] * 3 if down == 0
+                     else [nightly.WAVE_WX_URLS[0]] * 3)
+
+
 def test_wave_wind_gives_up_when_the_service_is_down(monkeypatch):
     clock, asked, waits = wind_service(monkeypatch, lambda pts, now: (1, True))
     with pytest.raises(TimeoutError):
